@@ -7,13 +7,11 @@ import { authenticate } from './hooks/auth.hooks.js';
 import api from './plugins/api.js';
 import errorHandler from './plugins/error-handler.js';
 import jwt from './plugins/jwt.js';
+import services from './plugins/services.js';
 
 export default function build(container: Container, opts = {}) {
     const app = Fastify(opts);
-    app.decorate('usersService', container.userService);
-    app.decorate('racesService', container.racesService);
-    app.decorate('classesService', container.classesService);
-    app.decorate('charactersService', container.charactersService);
+    app.register(services, container)
     app.decorate('jwtPublicKey', container.jwtPublicKey);
     app.register(swagger);
     app.register(jwt, {
