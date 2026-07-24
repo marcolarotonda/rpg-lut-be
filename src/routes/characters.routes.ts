@@ -9,7 +9,7 @@ const charactersRoutes = (app: FastifyInstance) => {
     typedApp.post('/characters', postCharacterSchema, async (req, res) => {
         const { userId } = req.user;
         const body = req.body;
-        typedApp.charactersService.createCharacter({ userId, ...body });
+        await typedApp.charactersService.createCharacter({ userId, ...body });
         res.status(201).send({ message: 'created' });
     });
 };
