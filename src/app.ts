@@ -4,12 +4,9 @@ import swagger from '@fastify/swagger';
 import Fastify from 'fastify';
 
 import { authenticate } from './hooks/auth.hooks.js';
+import api from './plugins/api.js';
 import errorHandler from './plugins/error-handler.js';
 import jwt from './plugins/jwt.js';
-import charactersRoutes from './routes/characters.routes.js';
-import classesRoutes from './routes/classes.routes.js';
-import racesRoutes from './routes/races.routes.js';
-import userRoutes from './routes/users.routes.js';
 
 export default function build(container: Container, opts = {}) {
     const app = Fastify(opts);
@@ -29,9 +26,6 @@ export default function build(container: Container, opts = {}) {
     });
     app.register(errorHandler);
     app.addHook('onRequest', authenticate);
-    app.register(userRoutes);
-    app.register(racesRoutes);
-    app.register(classesRoutes);
-    app.register(charactersRoutes);
+    app.register(api, { prefix: container.apiPrefix });
     return app;
 }

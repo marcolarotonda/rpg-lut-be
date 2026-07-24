@@ -14,6 +14,7 @@ export type Config = {
 };
 
 export type Container = {
+    apiPrefix: string;
     dbContainer: DbContainer;
     userService: UserService;
     racesService: RacesService;

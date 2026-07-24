@@ -65,6 +65,7 @@ async function buildContainer(config: Config): Promise<Container> {
     const itemsRepo = createItemsRepo(dbContainer.db);
     const itemsService = createItemsService(itemsRepo, charactersRepo);
     return {
+        apiPrefix: config.apiPrefix,
         dbContainer: dbContainer,
         userService: userService,
         racesService: racesService,
