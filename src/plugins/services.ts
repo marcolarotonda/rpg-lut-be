@@ -1,10 +1,10 @@
-import type { Container } from '@/types.js';
+import type { Services } from '@/types.js';
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 
-export default fp(async (app: FastifyInstance, container: Container) => {
-    app.decorate('usersService', container.userService);
-    app.decorate('racesService', container.racesService);
-    app.decorate('classesService', container.classesService);
-    app.decorate('charactersService', container.charactersService);
+export default fp(async (app: FastifyInstance, services: Services) => {
+    app.decorate('usersService', services.userService);
+    app.decorate('racesService', services.racesService);
+    app.decorate('classesService', services.classesService);
+    app.decorate('charactersService', services.charactersService);
 });

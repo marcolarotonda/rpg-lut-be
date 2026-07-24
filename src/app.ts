@@ -11,7 +11,7 @@ import services from './plugins/services.js';
 
 export default function build(container: Container, opts = {}) {
     const app = Fastify(opts);
-    app.register(services, container);
+    app.register(services, container.services);
     app.decorate('jwtPublicKey', container.jwtPublicKey);
     app.register(swagger);
     app.register(jwt, {

@@ -16,11 +16,7 @@ export type Config = {
 export type Container = {
     apiPrefix: string;
     dbContainer: DbContainer;
-    userService: UserService;
-    racesService: RacesService;
-    classesService: ClassesService;
-    charactersService: CharactersService;
-    itemsService: ItemsService;
+    services: Services;
     frontendUrl: string;
     authServiceUrl: string;
     jwtPublicKey: string;
@@ -28,4 +24,12 @@ export type Container = {
 
 export type PublicKeyResponse = {
     publicKey: string;
+};
+
+export type Services = {
+    userService: UserService;
+    racesService: RacesService;
+    classesService: ClassesService;
+    charactersService: CharactersService;
+    itemsService: ItemsService;
 };

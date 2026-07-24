@@ -1,8 +1,13 @@
 import build from '@/app.js';
-import type { Config, Container, PublicKeyResponse } from '@/types.js';
+import type {
+    Config,
+    Container,
+    PublicKeyResponse,
+    Services,
+} from '@/types.js';
 import 'dotenv/config';
 
-import { createDb } from './db/db.js';
+import { type Db, createDb } from './db/db.js';
 import { createCharacteristicValuesRepo } from './repository/characteristic-values.repo.js';
 import { createCharacteristicsRepo } from './repository/characteristics-repo.js';
 import { createCharactersRepo } from './repository/characters.repo.js';
@@ -38,45 +43,6 @@ const start = async () => {
 
 await start();
 
-async function buildContainer(config: Config): Promise<Container> {
-    const jwtPublicKey = await getAuthPublicKey(config.authServiceUrl);
-    const dbContainer = createDb(config.databaseUrl);
-    const usersRepo = createUsersRepo(dbContainer.db);
-    const userService = createUsersService(usersRepo);
-    const racesRepo = createRacesRepo(dbContainer.db);
-    const racesService = createRacesService(racesRepo);
-    const classesRepo = createClassesRepo(dbContainer.db);
-    const classesService = createClassesService(classesRepo);
-    const charactersRepo = createCharactersRepo(dbContainer.db);
-    const characteristicsRepo = createCharacteristicsRepo(dbContainer.db);
-    const characteristicValuesRepo = createCharacteristicValuesRepo(
-        dbContainer.db,
-    );
-    const diceService = createDiceService();
-    const charactersService = createCharactersService(
-        dbContainer.db,
-        charactersRepo,
-        racesRepo,
-        classesRepo,
-        characteristicsRepo,
-        characteristicValuesRepo,
-        diceService,
-    );
-    const itemsRepo = createItemsRepo(dbContainer.db);
-    const itemsService = createItemsService(itemsRepo, charactersRepo);
-    return {
-        apiPrefix: config.apiPrefix,
-        dbContainer: dbContainer,
-        userService: userService,
-        racesService: racesService,
-        classesService: classesService,
-        charactersService: charactersService,
-        itemsService: itemsService,
-        frontendUrl: config.frontendUrl,
-        authServiceUrl: config.authServiceUrl,
-        jwtPublicKey: jwtPublicKey,
-    };
-}
 function readConfig(): Config {
     const databaseUrl = process.env.DATABASE_URL;
     if (!databaseUrl) {
@@ -113,6 +79,19 @@ function readConfig(): Config {
     };
 }
 
+async function buildContainer(config: Config): Promise<Container> {
+    const jwtPublicKey = await getAuthPublicKey(config.authServiceUrl);
+    const dbContainer = createDb(config.databaseUrl);
+    const services = createServices(dbContainer.db);
+    return {
+        apiPrefix: config.apiPrefix,
+        dbContainer: dbContainer,
+        frontendUrl: config.frontendUrl,
+        authServiceUrl: config.authServiceUrl,
+        jwtPublicKey: jwtPublicKey,
+        services: services,
+    };
+}
 async function getAuthPublicKey(authServiceUrl: string): Promise<string> {
     const res = await fetch(`${authServiceUrl}/public-key`);
     if (!res.ok) {
@@ -123,4 +102,36 @@ async function getAuthPublicKey(authServiceUrl: string): Promise<string> {
     const json = (await res.json()) as PublicKeyResponse;
     const jwtPublicKey = json.publicKey;
     return jwtPublicKey;
+}
+
+function createServices(db: Db): Services {
+    const usersRepo = createUsersRepo(db);
+    const userService = createUsersService(usersRepo);
+    const racesRepo = createRacesRepo(db);
+    const racesService = createRacesService(racesRepo);
+    const classesRepo = createClassesRepo(db);
+    const classesService = createClassesService(classesRepo);
+    const charactersRepo = createCharactersRepo(db);
+    const characteristicsRepo = createCharacteristicsRepo(db);
+    const characteristicValuesRepo = createCharacteristicValuesRepo(db);
+    const diceService = createDiceService();
+    const charactersService = createCharactersService(
+        db,
+        charactersRepo,
+        racesRepo,
+        classesRepo,
+        characteristicsRepo,
+        characteristicValuesRepo,
+        diceService,
+    );
+    const itemsRepo = createItemsRepo(db);
+    const itemsService = createItemsService(itemsRepo, charactersRepo);
+
+    return {
+        userService,
+        racesService,
+        classesService,
+        charactersService,
+        itemsService,
+    };
 }
