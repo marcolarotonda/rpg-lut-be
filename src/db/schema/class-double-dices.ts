@@ -1,18 +1,22 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, serial } from 'drizzle-orm/pg-core';
+import { integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
 import { type Characteristic, characteristics } from './characteristics.js';
 import { classes } from './classes.js';
 
-export const classDoubleDices = pgTable('class_double_dices', {
-    id: serial().primaryKey(),
-    classId: integer('class_id')
-        .notNull()
-        .references(() => classes.id),
-    characteristicId: integer('characteristic_id')
-        .notNull()
-        .references(() => characteristics.id),
-});
+export const classDoubleDices = pgTable(
+    'class_double_dices',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+        classId: integer('class_id')
+            .notNull()
+            .references(() => classes.id),
+        characteristicId: integer('characteristic_id')
+            .notNull()
+            .references(() => characteristics.id),
+    },
+    (table) => [unique().on(table.classId, table.characteristicId)],
+);
 
 export const classDoubleDicesRelations = relations(
     classDoubleDices,
@@ -28,6 +32,7 @@ export const classDoubleDicesRelations = relations(
     }),
 );
 
-export type ClassDoubleDice = typeof classDoubleDices.$inferSelect & {
+export type ClassDoubleDices = typeof classDoubleDices.$inferSelect;
+export type ClassDoubleDiceWithCharacteristic = ClassDoubleDices & {
     characteristic: Characteristic;
 };

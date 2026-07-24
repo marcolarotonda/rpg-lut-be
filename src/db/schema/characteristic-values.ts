@@ -1,21 +1,25 @@
 import { relations } from 'drizzle-orm';
-import { boolean, integer, pgTable, serial } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
 import { characteristics } from './characteristics.js';
 import { characters } from './characters.js';
 
-export const characteristicValues = pgTable('characteristic_values', {
-    id: serial().primaryKey(),
-    characterId: integer('character_id')
-        .notNull()
-        .references(() => characters.id),
-    characteristicId: integer('characteristic_id')
-        .notNull()
-        .references(() => characteristics.id),
-    modifier: integer().notNull().default(0),
-    doubleDice: boolean('double_dice').notNull().default(false),
-    merit: boolean().notNull().default(false),
-});
+export const characteristicValues = pgTable(
+    'characteristic_values',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+        characterId: integer('character_id')
+            .notNull()
+            .references(() => characters.id),
+        characteristicId: integer('characteristic_id')
+            .notNull()
+            .references(() => characteristics.id),
+        modifier: integer().notNull().default(0),
+        doubleDice: boolean('double_dice').notNull().default(false),
+        merit: boolean().notNull().default(false),
+    },
+    (table) => [unique().on(table.characterId, table.characteristicId)],
+);
 
 export const characteristicValuesRelations = relations(
     characteristicValues,
@@ -30,3 +34,8 @@ export const characteristicValuesRelations = relations(
         }),
     }),
 );
+
+export type CharacteristicValuesInsert = Pick<
+    typeof characteristicValues.$inferInsert,
+    'characterId' | 'characteristicId' | 'modifier' | 'doubleDice' | 'merit'
+>;

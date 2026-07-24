@@ -1,19 +1,23 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, serial } from 'drizzle-orm/pg-core';
+import { integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
 import { type Characteristic, characteristics } from './characteristics.js';
 import { races } from './races.js';
 
-export const raceModifiers = pgTable('race_modifiers', {
-    id: serial().primaryKey(),
-    raceId: integer('race_id')
-        .notNull()
-        .references(() => races.id),
-    characteristicId: integer('characteristic_id')
-        .references(() => characteristics.id)
-        .notNull(),
-    modifier: integer('modifier').notNull(),
-});
+export const raceModifiers = pgTable(
+    'race_modifiers',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+        raceId: integer('race_id')
+            .notNull()
+            .references(() => races.id),
+        characteristicId: integer('characteristic_id')
+            .references(() => characteristics.id)
+            .notNull(),
+        modifier: integer('modifier').notNull(),
+    },
+    (table) => [unique().on(table.raceId, table.characteristicId)],
+);
 
 export const raceModifiersRelations = relations(raceModifiers, ({ one }) => ({
     race: one(races, {
@@ -26,6 +30,7 @@ export const raceModifiersRelations = relations(raceModifiers, ({ one }) => ({
     }),
 }));
 
-export type RaceModifier = typeof raceModifiers.$inferSelect & {
+export type RaceModifier = typeof raceModifiers.$inferSelect;
+export type RaceModifierWithCharacteristic = RaceModifier & {
     characteristic: Characteristic;
 };

@@ -1,7 +1,7 @@
-import { pgTable, serial, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { integer, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
-    id: serial().primaryKey(),
+    id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
     userId: uuid('user_id').notNull().unique(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at')

@@ -1,6 +1,6 @@
 import { characteristicValues } from './schema/characteristic-values.js';
 import { characteristics } from './schema/characteristics.js';
-import { characters } from './schema/characters.js';
+import { characters, charactersRelations } from './schema/characters.js';
 import { classAbilities } from './schema/class-abilities.js';
 import {
     classClassAbilities,
@@ -11,6 +11,7 @@ import {
     classDoubleDicesRelations,
 } from './schema/class-double-dices.js';
 import { classes, classesRelations } from './schema/classes.js';
+import { items, itemsRelations } from './schema/items.js';
 import {
     raceAbilities,
     raceAbilitiesRelations,
@@ -39,6 +40,9 @@ export const schema = {
     classClassAbilitiesRelations,
     classesRelations,
     characters,
+    charactersRelations,
     characteristics,
     characteristicValues,
+    items,
+    itemsRelations,
 };

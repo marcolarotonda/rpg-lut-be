@@ -1,14 +1,149 @@
-import type { CharactersInsert } from '@/db/schema/characters.js';
+import type { Db } from '@/db/db.js';
+import type { CharacteristicValuesInsert } from '@/db/schema/characteristic-values.js';
+import type { Characteristic } from '@/db/schema/characteristics.js';
+import type { ClassWithDoubleDicesAndAbilities } from '@/db/schema/classes.js';
+import type { RaceWithAbilitiesAndModifiers } from '@/db/schema/races.js';
+import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
+import { CharacterAlreadyExistsError } from '@/errors/characters.errors.js';
+import { ClassNotFoundError } from '@/errors/classes-errors.js';
+import { RaceNotFoundError } from '@/errors/races.errors.js';
+import type { characteristicValuesRepo } from '@/repository/characteristic-values.repo.js';
+import type { CharacteristicsRepo } from '@/repository/characteristics-repo.js';
 import type { CharactersRepo } from '@/repository/characters.repo.js';
+import type { ClassesRepo } from '@/repository/classes.repo.js';
+import type { RacesRepo } from '@/repository/races.repo.js';
 
-import type { createClassesService } from './classes.service.js';
+import type { DiceService } from './dice.service.js';
 
-export function createCharacterService(charactersRepo: CharactersRepo) {
+export function createCharactersService(
+    db: Db,
+    charactersRepo: CharactersRepo,
+    racesRepo: RacesRepo,
+    classesRepo: ClassesRepo,
+    characteristicsRepo: CharacteristicsRepo,
+    characteristicValuesRepo: characteristicValuesRepo,
+    diceService: DiceService,
+) {
     return {
-        createCharacter: async (input: CharactersInsert): Promise<void> => {
-            await charactersRepo.createCharacter(input);
+        createCharacter: async (input: CreateCharacter): Promise<void> => {
+            await checkCharacterNotExist(
+                charactersRepo,
+                input.userId,
+                input.name,
+            );
+            const race = await checkRaceExist(racesRepo, input.raceId);
+            const cls = await checkClassExist(classesRepo, input.classId);
+            const { health, mana } = computeStats(race, cls);
+            const gold = computeInitialGold(diceService);
+            const createChar = {
+                userId: input.userId,
+                name: input.name,
+                maxHealth: health,
+                actualHealth: health,
+                maxMana: mana,
+                actualMana: mana,
+                raceId: race.id,
+                classId: cls.id,
+                gold: gold,
+            };
+
+            await db.transaction(async (tx) => {
+                const { characterId } = await charactersRepo.insert(
+                    createChar,
+                    tx,
+                );
+
+                const characteristics =
+                    await fetchCharacteristics(characteristicsRepo);
+                const merit = computeRandomMerit(characteristics);
+                const values = computeCharacteristicValues(
+                    characteristics,
+                    characterId,
+                    race,
+                    cls,
+                    merit,
+                );
+                await characteristicValuesRepo.insertAll(values, tx);
+            });
         },
     };
 }
 
-export type CharactersService = ReturnType<typeof createClassesService>;
+async function checkCharacterNotExist(
+    charactersRepo: CharactersRepo,
+    userId: string,
+    name: string,
+) {
+    const exists = await charactersRepo.characterExists(userId, name);
+    if (exists) {
+        throw new CharacterAlreadyExistsError(userId, name);
+    }
+}
+
+async function checkRaceExist(racesRepo: RacesRepo, raceId: number) {
+    const race = await racesRepo.findById(raceId);
+    if (!race) {
+        throw new RaceNotFoundError(raceId);
+    }
+    return race;
+}
+
+async function checkClassExist(classesRepo: ClassesRepo, classId: number) {
+    const cls = await classesRepo.findById(classId);
+    if (!cls) {
+        throw new ClassNotFoundError(classId);
+    }
+    return cls;
+}
+
+function computeStats(
+    race: RaceWithAbilitiesAndModifiers,
+    cls: ClassWithDoubleDicesAndAbilities,
+) {
+    const health = race.health + cls.healthModifier;
+    const mana = race.mana + cls.manaModifier;
+    return { health, mana };
+}
+
+function computeInitialGold(diceService: DiceService) {
+    return 70 + diceService.roll({ dice: 6 }) * 10;
+}
+
+async function fetchCharacteristics(characteristicsRepo: CharacteristicsRepo) {
+    const characteristics = await characteristicsRepo.findAll();
+    if (characteristics.length !== 8) {
+        throw new CharacteristicsNotInitializedError(characteristics);
+    }
+    return characteristics;
+}
+
+function computeRandomMerit(characteristics: Characteristic[]) {
+    return characteristics[Math.floor(Math.random() * characteristics.length)]!;
+}
+
+function computeCharacteristicValues(
+    characteristics: Characteristic[],
+    characterId: number,
+    race: RaceWithAbilitiesAndModifiers,
+    cls: ClassWithDoubleDicesAndAbilities,
+    merit: Characteristic,
+) {
+    const values: CharacteristicValuesInsert[] = characteristics.map((c) => ({
+        characterId: characterId,
+        characteristicId: c.id,
+        modifier:
+            race.modifiers.find((m) => m.characteristicId === c.id)?.modifier ??
+            0,
+        doubleDice: !!cls.doubleDices.find((dd) => dd.id === c.id),
+        merit: c.id == merit.id,
+    }));
+    return values;
+}
+
+export type CharactersService = ReturnType<typeof createCharactersService>;
+export type CreateCharacter = {
+    userId: string;
+    name: string;
+    raceId: number;
+    classId: number;
+};

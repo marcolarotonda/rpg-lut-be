@@ -1,14 +1,18 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, serial } from 'drizzle-orm/pg-core';
+import { integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
-import { classAbilities } from './class-abilities.js';
+import { type ClassAbility, classAbilities } from './class-abilities.js';
 import { classes } from './classes.js';
 
-export const classClassAbilities = pgTable('class_class_abilities', {
-    id: serial().primaryKey(),
-    classId: integer('class_id').notNull(),
-    classAbilitiesId: integer('class_abilities_id').notNull(),
-});
+export const classClassAbilities = pgTable(
+    'class_class_abilities',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+        classId: integer('class_id').notNull(),
+        classAbilitiesId: integer('class_abilities_id').notNull(),
+    },
+    (table) => [unique().on(table.classId, table.classAbilitiesId)],
+);
 
 export const classClassAbilitiesRelations = relations(
     classClassAbilities,
@@ -25,3 +29,7 @@ export const classClassAbilitiesRelations = relations(
 );
 
 export type ClassClassAbilities = typeof classClassAbilities.$inferSelect;
+
+export type ClassClassAbilitiesVerbose = ClassClassAbilities & {
+    ability: ClassAbility;
+};

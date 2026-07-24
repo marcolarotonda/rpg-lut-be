@@ -1,9 +1,9 @@
-import type { Race } from '@/db/schema/races.js';
+import type { RaceWithAbilitiesAndModifiers } from '@/db/schema/races.js';
 import type { RacesRepo } from '@/repository/races.repo.js';
 
 export function createRacesService(racesRepo: RacesRepo) {
     return {
-        findAll: async (): Promise<Race[]> => {
+        findAll: async (): Promise<RaceWithAbilitiesAndModifiers[]> => {
             return await racesRepo.findAll();
         },
     };

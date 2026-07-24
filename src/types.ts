@@ -1,5 +1,7 @@
 import type { DbContainer } from './db/db.js';
+import type { CharactersService } from './service/characters.service.js';
 import type { ClassesService } from './service/classes.service.js';
+import type { ItemsService } from './service/items.service.js';
 import type { RacesService } from './service/races.service.js';
 import type { UserService } from './service/user.service.js';
 
@@ -16,6 +18,8 @@ export type Container = {
     userService: UserService;
     racesService: RacesService;
     classesService: ClassesService;
+    charactersService: CharactersService;
+    itemsService: ItemsService;
     frontendUrl: string;
     authServiceUrl: string;
     jwtPublicKey: string;

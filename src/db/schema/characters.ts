@@ -1,9 +1,10 @@
 import { relations } from 'drizzle-orm';
 import {
+    boolean,
     integer,
     pgTable,
-    serial,
     timestamp,
+    unique,
     varchar,
 } from 'drizzle-orm/pg-core';
 
@@ -12,29 +13,35 @@ import { classes } from './classes.js';
 import { races } from './races.js';
 import { users } from './users.js';
 
-export const characters = pgTable('characters', {
-    id: serial().primaryKey(),
-    userId: integer('user_id')
-        .notNull()
-        .references(() => users.id),
-    name: varchar({ length: 256 }).notNull(),
-    armor: integer().notNull().default(2),
-    maxHealth: integer('max_health').notNull().default(0),
-    actualHealth: integer('actual_health').notNull().default(0),
-    maxMana: integer('max_mana').notNull().default(0),
-    actualMana: integer('actual_mana').notNull().default(0),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at')
-        .notNull()
-        .defaultNow()
-        .$onUpdateFn(() => new Date()),
-    raceId: integer('race_id')
-        .notNull()
-        .references(() => races.id),
-    classId: integer('class_id')
-        .notNull()
-        .references(() => classes.id),
-});
+export const characters = pgTable(
+    'characters',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+        userId: integer('user_id')
+            .notNull()
+            .references(() => users.id),
+        name: varchar({ length: 256 }).notNull(),
+        armor: integer().notNull().default(2),
+        maxHealth: integer('max_health').notNull().default(0),
+        actualHealth: integer('actual_health').notNull().default(0),
+        maxMana: integer('max_mana').notNull().default(0),
+        actualMana: integer('actual_mana').notNull().default(0),
+        gold: integer().notNull().default(0),
+        active: boolean().notNull().default(true),
+        createdAt: timestamp('created_at').notNull().defaultNow(),
+        updatedAt: timestamp('updated_at')
+            .notNull()
+            .defaultNow()
+            .$onUpdateFn(() => new Date()),
+        raceId: integer('race_id')
+            .notNull()
+            .references(() => races.id),
+        classId: integer('class_id')
+            .notNull()
+            .references(() => classes.id),
+    },
+    (table) => [unique().on(table.userId, table.name)],
+);
 
 export const charactersRelations = relations(characters, ({ one, many }) => ({
     race: one(races, {
@@ -52,7 +59,13 @@ export const charactersRelations = relations(characters, ({ one, many }) => ({
     characteristicValues: many(characteristicValues),
 }));
 
-export type CharactersInsert = Pick<
+export type CreateCharacter = Pick<
     typeof characters.$inferInsert,
-    'userId' | 'name' | 'raceId' | 'classId'
->;
+    | 'name'
+    | 'maxHealth'
+    | 'actualHealth'
+    | 'maxMana'
+    | 'actualMana'
+    | 'raceId'
+    | 'classId'
+> & { userId: string };

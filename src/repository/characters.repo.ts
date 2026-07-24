@@ -1,10 +1,57 @@
 import type { Db } from '@/db/db.js';
-import { type CharactersInsert, characters } from '@/db/schema/characters.js';
+import { type CreateCharacter, characters } from '@/db/schema/characters.js';
+import { users } from '@/db/schema/users.js';
+import { CharacterInsertError } from '@/errors/characters.errors.js';
+import { and, eq } from 'drizzle-orm';
 
 export function createCharactersRepo(db: Db) {
     return {
-        createCharacter: async (input: CharactersInsert): Promise<void> => {
-            await db.insert(characters).values(input);
+        checkByCharacterIdAndUserId: async (
+            characterId: number,
+            userId: string,
+        ): Promise<boolean> => {
+            const result = await db
+                .select()
+                .from(characters)
+                .innerJoin(users, eq(users.id, characters.userId))
+                .where(
+                    and(
+                        eq(users.userId, userId),
+                        eq(characters.id, characterId),
+                    ),
+                );
+            return result.length > 0;
+        },
+        characterExists: async (
+            userId: string,
+            name: string,
+        ): Promise<boolean> => {
+            const [result] = await db
+                .select({ id: characters.id })
+                .from(characters)
+                .innerJoin(users, eq(characters.userId, users.id))
+                .where(and(eq(users.userId, userId), eq(characters.name, name)))
+                .limit(1);
+            return result !== undefined;
+        },
+        insert: async (
+            input: CreateCharacter,
+            tx: Db = db,
+        ): Promise<{ characterId: number }> => {
+            const user = await tx.query.users.findFirst({
+                where: eq(users.userId, input.userId),
+            });
+            if (!user) {
+                throw new Error();
+            }
+            const [character] = await tx
+                .insert(characters)
+                .values({ ...input, userId: user.id })
+                .returning({ characterId: characters.id });
+            if (!character) {
+                throw new CharacterInsertError(input);
+            }
+            return character;
         },
     };
 }
