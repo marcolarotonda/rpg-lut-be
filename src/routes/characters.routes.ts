@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { postCharacterSchema } from './schema/characters.schema.js';
 
-const charactersRoutes = (app: FastifyInstance) => {
+const charactersRoutes = async (app: FastifyInstance) => {
     const typedApp = app.withTypeProvider<TypeBoxTypeProvider>();
 
     typedApp.post('/characters', postCharacterSchema, async (req, res) => {

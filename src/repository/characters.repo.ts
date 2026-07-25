@@ -2,6 +2,7 @@ import type { Db } from '@/db/db.js';
 import { type CreateCharacter, characters } from '@/db/schema/characters.js';
 import { users } from '@/db/schema/users.js';
 import { CharacterInsertError } from '@/errors/characters.errors.js';
+import { UserNotFoundError } from '@/errors/users.errors.js';
 import { and, eq } from 'drizzle-orm';
 
 export function createCharactersRepo(db: Db) {
@@ -42,7 +43,7 @@ export function createCharactersRepo(db: Db) {
                 where: eq(users.userId, input.userId),
             });
             if (!user) {
-                throw new Error();
+                throw new UserNotFoundError(input.userId);
             }
             const [character] = await tx
                 .insert(characters)

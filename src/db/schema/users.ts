@@ -10,4 +10,4 @@ export const users = pgTable('users', {
         .$onUpdateFn(() => new Date()),
 });
 
-export type User = typeof users.$inferSelect;
+export type User = Pick<typeof users.$inferSelect, 'id' | 'userId'>;

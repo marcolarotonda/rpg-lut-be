@@ -14,7 +14,7 @@ export class CharacterAlreadyExistsError extends AppError {
 
 export class CharacterInsertError extends AppError {
     constructor(input: CreateCharacter) {
-        super(`failed to insert character ${input}`, 500);
+        super(`failed to insert character ${JSON.stringify(input)}`, 500);
         this.name = 'CharacterInsertError';
     }
 }

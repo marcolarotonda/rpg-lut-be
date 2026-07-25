@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { getRacesSchema } from './schema/races.schema.js';
 
-const racesRoutes = (app: FastifyInstance) => {
+const racesRoutes = async (app: FastifyInstance) => {
     const typedApp = app.withTypeProvider<TypeBoxTypeProvider>();
 
     typedApp.get('/races', getRacesSchema, async (_req, res) => {

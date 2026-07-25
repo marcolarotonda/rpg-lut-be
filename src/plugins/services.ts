@@ -7,4 +7,5 @@ export default fp(async (app: FastifyInstance, services: Services) => {
     app.decorate('racesService', services.racesService);
     app.decorate('classesService', services.classesService);
     app.decorate('charactersService', services.charactersService);
+    app.decorate('itemsService', services.itemsService);
 });
