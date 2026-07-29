@@ -24,4 +24,4 @@ export function createUsersService(repo: UsersRepo) {
     };
 }
 
-export type UserService = ReturnType<typeof createUsersService>;
+export type UsersService = ReturnType<typeof createUsersService>;

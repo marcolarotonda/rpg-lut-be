@@ -10,7 +10,7 @@ export type RollOptions = {
 };
 export function createDiceService() {
     return {
-        roll: (options: RollOptions = {}) => {
+        roll: (options: RollOptions = {}): number => {
             const {
                 dice = 10,
                 modifier = 0,
@@ -34,7 +34,7 @@ export function createDiceService() {
     };
 }
 
-function rollWithMerit(dice: DiceSize, merit: boolean) {
+function rollWithMerit(dice: DiceSize, merit: boolean): number {
     let result = rollDice(dice);
     if (merit && result <= 2) {
         result = rollDice(dice);
@@ -42,7 +42,7 @@ function rollWithMerit(dice: DiceSize, merit: boolean) {
     return result;
 }
 
-function rollDice(dice: DiceSize) {
+function rollDice(dice: DiceSize): number {
     return Math.ceil(Math.random() * dice);
 }
 

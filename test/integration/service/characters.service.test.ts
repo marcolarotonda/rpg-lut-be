@@ -1,0 +1,347 @@
+import type { Db } from '@/db/db.js';
+import {
+    characters,
+    classDoubleDices,
+    classes,
+    raceModifiers,
+    races,
+    users,
+} from '@/db/index.js';
+import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
+import { CharacterAlreadyExistsError } from '@/errors/characters.errors.js';
+import { ClassNotFoundError } from '@/errors/classes-errors.js';
+import { RaceNotFoundError } from '@/errors/races.errors.js';
+import { UserNotFoundError } from '@/errors/users.errors.js';
+import { createCharacteristicValuesRepo } from '@/repository/characteristic-values.repo.js';
+import {
+    type CharacteristicsRepo,
+    createCharacteristicsRepo,
+} from '@/repository/characteristics-repo.js';
+import { createCharactersRepo } from '@/repository/characters.repo.js';
+import { createClassesRepo } from '@/repository/classes.repo.js';
+import { createRacesRepo } from '@/repository/races.repo.js';
+import {
+    type CharactersService,
+    createCharactersService,
+} from '@/service/characters.service.js';
+import { createDiceService } from '@/service/dice.service.js';
+import { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { and, eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import type { Pool } from 'pg';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
+import {
+    closePool,
+    createPgContainer,
+    initSchema,
+    seed,
+    stopContainer,
+    truncateSchema,
+} from '../utils/container.db.js';
+
+let container: StartedPostgreSqlContainer;
+let db: Db;
+let pool: Pool;
+let charactersService: CharactersService;
+let characteristicsRepo: CharacteristicsRepo;
+
+beforeAll(async () => {
+    const pg = await createPgContainer();
+    container = pg.container;
+    db = pg.db;
+    pool = pg.pool;
+
+    await initSchema(db);
+
+    characteristicsRepo = createCharacteristicsRepo(db);
+    charactersService = createCharactersService(
+        db,
+        createCharactersRepo(db),
+        createRacesRepo(db),
+        createClassesRepo(db),
+        characteristicsRepo,
+        createCharacteristicValuesRepo(db),
+        createDiceService(),
+    );
+});
+
+afterAll(async () => {
+    await closePool(pool);
+    await stopContainer(container);
+});
+
+beforeEach(async () => {
+    await seed(db);
+});
+
+afterEach(async () => {
+    await truncateSchema(db);
+});
+
+describe('createCharacter', () => {
+    it('successful creation without race and class specifications', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const [character] = await db
+            .select()
+            .from(characters)
+            .where(
+                and(
+                    eq(characters.name, 'my-character'),
+                    eq(characters.userId, user!.id),
+                ),
+            )
+            .limit(1);
+        expect(character).toMatchObject({
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+            maxHealth: 11,
+            actualHealth: 11,
+            maxMana: 0,
+            actualMana: 0,
+            gold: 70,
+            active: true,
+            armor: 2,
+        });
+    });
+    it('successful with race and class specifications', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'dwarf', health: 8, mana: 0 })
+            .returning({ id: races.id });
+
+        const characteristics = await characteristicsRepo.findAll();
+        await db.insert(raceModifiers).values([
+            {
+                raceId: race!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Agilità',
+                )!.id,
+                modifier: -1,
+            },
+            {
+                raceId: race!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Forza',
+                )!.id,
+                modifier: 1,
+            },
+            {
+                raceId: race!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Coraggio',
+                )!.id,
+                modifier: +1,
+            },
+            {
+                raceId: race!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Manualità',
+                )!.id,
+                modifier: 1,
+            },
+        ]);
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        await db.insert(classDoubleDices).values([
+            {
+                classId: cls!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Agilità',
+                )!.id,
+            },
+            {
+                classId: cls!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Forza',
+                )!.id,
+            },
+            {
+                classId: cls!.id,
+                characteristicId: characteristics.find(
+                    (c) => c.name === 'Coraggio',
+                )!.id,
+            },
+        ]);
+
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const [character] = await db
+            .select()
+            .from(characters)
+            .where(
+                and(
+                    eq(characters.name, 'my-character'),
+                    eq(characters.userId, user!.id),
+                ),
+            )
+            .limit(1);
+        expect(character).toMatchObject({
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+            maxHealth: 11,
+            actualHealth: 11,
+            maxMana: 0,
+            actualMana: 0,
+            gold: 70,
+            active: true,
+            armor: 2,
+        });
+    });
+    it('throw CharacterAlreadyExistsError', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+        await expect(
+            charactersService.createCharacter({
+                userId: user!.userId,
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+            }),
+        ).rejects.toThrow(CharacterAlreadyExistsError);
+    });
+    it('throw RaceNotFoundError', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        const nonExistentRaceId = 999;
+        await expect(
+            charactersService.createCharacter({
+                userId: user!.userId,
+                name: 'my-character',
+                raceId: nonExistentRaceId,
+                classId: cls!.id,
+            }),
+        ).rejects.toThrow(RaceNotFoundError);
+    });
+    it('throw ClassNotFoundError', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+
+        const nonExistentClassId = 999;
+        await expect(
+            charactersService.createCharacter({
+                userId: user!.userId,
+                name: 'my-character',
+                raceId: race!.id,
+                classId: nonExistentClassId,
+            }),
+        ).rejects.toThrow(ClassNotFoundError);
+    });
+    it('throw CharacteristicsNotInitializedError', async () => {
+        await truncateSchema(db);
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        await expect(
+            charactersService.createCharacter({
+                userId: user!.userId,
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+            }),
+        ).rejects.toThrow(CharacteristicsNotInitializedError);
+    });
+    it('throw UserNotFoundError', async () => {
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        const nonExistentUserId = randomUUID();
+        await expect(
+            charactersService.createCharacter({
+                userId: nonExistentUserId,
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+            }),
+        ).rejects.toThrow(UserNotFoundError);
+    });
+});

@@ -3,7 +3,7 @@ import type { CharactersService } from './service/characters.service.js';
 import type { ClassesService } from './service/classes.service.js';
 import type { ItemsService } from './service/items.service.js';
 import type { RacesService } from './service/races.service.js';
-import type { UserService } from './service/user.service.js';
+import type { UsersService } from './service/user.service.js';
 
 export type Config = {
     databaseUrl: string;
@@ -27,7 +27,7 @@ export type PublicKeyResponse = {
 };
 
 export type Services = {
-    userService: UserService;
+    userService: UsersService;
     racesService: RacesService;
     classesService: ClassesService;
     charactersService: CharactersService;
