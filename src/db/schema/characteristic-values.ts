@@ -39,3 +39,5 @@ export type CharacteristicValuesInsert = Pick<
     typeof characteristicValues.$inferInsert,
     'characterId' | 'characteristicId' | 'modifier' | 'doubleDice' | 'merit'
 >;
+
+export type CharacteristicValues = typeof characteristicValues.$inferSelect;

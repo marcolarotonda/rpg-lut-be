@@ -18,3 +18,10 @@ export class CharacterInsertError extends AppError {
         this.name = 'CharacterInsertError';
     }
 }
+
+export class ActiveCharacterNotFoundError extends AppError {
+    constructor(userId: string) {
+        super(`not found active character for user ${userId}`, 404);
+        this.name = 'ActiveCharacterNotFoundError';
+    }
+}

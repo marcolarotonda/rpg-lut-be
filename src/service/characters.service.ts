@@ -1,4 +1,5 @@
 import type { Db } from '@/db/db.js';
+import type { Character } from '@/db/index.js';
 import type { CharacteristicValuesInsert } from '@/db/schema/characteristic-values.js';
 import type { Characteristic } from '@/db/schema/characteristics.js';
 import type { ClassWithDoubleDicesAndAbilities } from '@/db/schema/classes.js';
@@ -65,6 +66,9 @@ export function createCharactersService(
                 );
                 await characteristicValuesRepo.insertAll(values, tx);
             });
+        },
+        findActiveByUserId: async (userId: string): Promise<Character> => {
+            return await charactersRepo.findActiveByUserId(userId);
         },
     };
 }

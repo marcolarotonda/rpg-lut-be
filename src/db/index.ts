@@ -12,5 +12,6 @@ export * from './schema/class-double-dices.js';
 export * from './schema/characters.js';
 export * from './schema/characteristics.js';
 export * from './schema/characteristic-values.js';
+export * from './schema/character-class-abilities.js';
 
 export * from './schema/items.js';

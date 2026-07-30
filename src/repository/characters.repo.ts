@@ -1,7 +1,14 @@
 import type { Db } from '@/db/db.js';
-import { type CreateCharacter, characters } from '@/db/schema/characters.js';
+import {
+    type Character,
+    type CreateCharacter,
+    characters,
+} from '@/db/schema/characters.js';
 import { users } from '@/db/schema/users.js';
-import { CharacterInsertError } from '@/errors/characters.errors.js';
+import {
+    ActiveCharacterNotFoundError,
+    CharacterInsertError,
+} from '@/errors/characters.errors.js';
 import { UserNotFoundError } from '@/errors/users.errors.js';
 import { and, eq } from 'drizzle-orm';
 
@@ -53,6 +60,48 @@ export function createCharactersRepo(db: Db) {
                 throw new CharacterInsertError(input);
             }
             return character;
+        },
+        findActiveByUserId: async (userId: string): Promise<Character> => {
+            const found = await db.query.characters.findFirst({
+                with: {
+                    user: true,
+                    characteristicValues: true,
+                    class: true,
+                    classAbilities: {
+                        with: {
+                            classAbility: true,
+                        },
+                    },
+                    race: {
+                        with: {
+                            abilities: true,
+                        },
+                    },
+                },
+                where: and(
+                    eq(users.userId, userId),
+                    eq(characters.active, true),
+                ),
+            });
+            if (!found) {
+                throw new ActiveCharacterNotFoundError(userId);
+            }
+            return {
+                id: found.id,
+                name: found.name,
+                armor: found.armor,
+                maxHealth: found.maxHealth,
+                actualHealth: found.actualHealth,
+                maxMana: found.maxMana,
+                actualMana: found.actualMana,
+                gold: found.gold,
+                characteristicValues: found.characteristicValues,
+                classAbilities: found.classAbilities.map(
+                    (ca) => ca.classAbility,
+                ),
+                race: found.race,
+                class: found.class,
+            };
         },
     };
 }

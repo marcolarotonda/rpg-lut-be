@@ -8,9 +8,14 @@ import {
     varchar,
 } from 'drizzle-orm/pg-core';
 
-import { characteristicValues } from './characteristic-values.js';
-import { classes } from './classes.js';
-import { races } from './races.js';
+import { characterClassAbilities } from './character-class-abilities.js';
+import {
+    type CharacteristicValues,
+    characteristicValues,
+} from './characteristic-values.js';
+import type { ClassAbility } from './class-abilities.js';
+import { type Class, classes } from './classes.js';
+import { type RaceWithAbilities, races } from './races.js';
 import { users } from './users.js';
 
 export const characters = pgTable(
@@ -57,6 +62,7 @@ export const charactersRelations = relations(characters, ({ one, many }) => ({
         references: [users.id],
     }),
     characteristicValues: many(characteristicValues),
+    classAbilities: many(characterClassAbilities),
 }));
 
 export type CreateCharacter = Pick<
@@ -69,3 +75,16 @@ export type CreateCharacter = Pick<
     | 'raceId'
     | 'classId'
 > & { userId: string };
+
+export type Character = Omit<
+    typeof characters.$inferSelect & {
+        race: RaceWithAbilities;
+    } & {
+        class: Class;
+    } & {
+        characteristicValues: CharacteristicValues[];
+    } & {
+        classAbilities: ClassAbility[];
+    },
+    'userId' | 'raceId' | 'classId' | 'createdAt' | 'updatedAt' | 'active'
+>;

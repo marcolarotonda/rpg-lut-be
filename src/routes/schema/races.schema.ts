@@ -1,6 +1,6 @@
 import { Type } from 'typebox';
 
-const RaceAbilitySchema = Type.Object({
+export const RaceAbilitySchema = Type.Object({
     id: Type.Number(),
     name: Type.String(),
     description: Type.String(),

@@ -23,3 +23,7 @@ export type RaceWithAbilitiesAndModifiers = typeof races.$inferSelect & {
     abilities: RaceAbility[];
     modifiers: RaceModifierWithCharacteristic[];
 };
+
+export type RaceWithAbilities = typeof races.$inferSelect & {
+    abilities: RaceAbility[];
+};

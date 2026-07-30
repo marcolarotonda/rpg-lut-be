@@ -18,6 +18,7 @@ let app: FastifyInstance;
 
 const mockCharactersService = {
     createCharacter: vi.fn(),
+    findActiveByUserId: vi.fn(),
 };
 
 beforeAll(async () => {

@@ -6,7 +6,7 @@ const CharacteristicSchema = Type.Object({
     order: Type.Number(),
 });
 
-const ClassAbilitiesSchema = Type.Object({
+export const ClassAbilitiesSchema = Type.Object({
     id: Type.Number(),
     name: Type.String(),
     tag: Type.Union([Type.String(), Type.Null()]),
