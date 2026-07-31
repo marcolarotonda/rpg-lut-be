@@ -16,7 +16,7 @@ const charactersRoutes = async (app: FastifyInstance) => {
         res.status(201).send({ message: 'created' });
     });
 
-    typedApp.get('characters', getCharacterSchema, async (req, res) => {
+    typedApp.get('/characters', getCharacterSchema, async (req, res) => {
         const { userId } = req.user;
         const character =
             await typedApp.charactersService.findActiveByUserId(userId);
