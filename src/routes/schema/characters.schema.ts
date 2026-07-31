@@ -52,6 +52,7 @@ const CharacterSchema = Type.Object({
     armor: Type.Number({}),
     maxHealth: Type.Number({}),
     actualHealth: Type.Number({}),
+    actualMana: Type.Number({}),
     maxMana: Type.Number({}),
     gold: Type.Number({}),
     characteristicValues: Type.Array(CharacteristicValuesSchema),

@@ -62,6 +62,13 @@ export function createCharactersRepo(db: Db) {
             return character;
         },
         findActiveByUserId: async (userId: string): Promise<Character> => {
+            const user = await db.query.users.findFirst({
+                where: eq(users.userId, userId),
+            });
+            if (!user) {
+                throw new UserNotFoundError(userId);
+            }
+
             const found = await db.query.characters.findFirst({
                 with: {
                     user: true,
@@ -79,7 +86,7 @@ export function createCharactersRepo(db: Db) {
                     },
                 },
                 where: and(
-                    eq(users.userId, userId),
+                    eq(characters.userId, user.id),
                     eq(characters.active, true),
                 ),
             });

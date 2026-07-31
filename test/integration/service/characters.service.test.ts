@@ -1,6 +1,9 @@
 import type { Db } from '@/db/db.js';
 import {
+    characterClassAbilities,
+    characteristicValues,
     characters,
+    classAbilities,
     classDoubleDices,
     classes,
     raceModifiers,
@@ -8,7 +11,10 @@ import {
     users,
 } from '@/db/index.js';
 import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
-import { CharacterAlreadyExistsError } from '@/errors/characters.errors.js';
+import {
+    ActiveCharacterNotFoundError,
+    CharacterAlreadyExistsError,
+} from '@/errors/characters.errors.js';
 import { ClassNotFoundError } from '@/errors/classes-errors.js';
 import { RaceNotFoundError } from '@/errors/races.errors.js';
 import { UserNotFoundError } from '@/errors/users.errors.js';
@@ -343,5 +349,82 @@ describe('createCharacter', () => {
                 classId: cls!.id,
             }),
         ).rejects.toThrow(UserNotFoundError);
+    });
+});
+
+describe('findActiveByUserId', () => {
+    it('successful', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        const [ability] = await db
+            .insert(classAbilities)
+            .values([
+                {
+                    name: 'my-ability',
+                    description: 'my-description',
+                },
+            ])
+            .returning();
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+        const ch = await charactersService.findActiveByUserId(user!.userId); //fetch only to have characterId
+        await db.insert(characterClassAbilities).values([
+            {
+                characterId: ch.id,
+                classAbilityId: ability!.id,
+            },
+        ]);
+
+        const character = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        const values = await db
+            .select()
+            .from(characteristicValues)
+            .where(eq(characteristicValues.characterId, character.id));
+
+        expect(character).toMatchObject({
+            name: 'my-character',
+            armor: 2,
+            maxHealth: 11,
+            actualHealth: 11,
+            maxMana: 0,
+            actualMana: 0,
+            gold: 70,
+            characteristicValues: values,
+            classAbilities: [ability],
+            race: race,
+            class: cls,
+        });
+    });
+    it('throw UserNotFoundError', async () => {
+        const nonExistentUserId = randomUUID();
+        expect(
+            charactersService.findActiveByUserId(nonExistentUserId),
+        ).rejects.toThrow(UserNotFoundError);
+    });
+    it('throw ActiveCharacterNotFoundError', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        expect(
+            charactersService.findActiveByUserId(user!.userId),
+        ).rejects.toThrow(ActiveCharacterNotFoundError);
     });
 });

@@ -1,6 +1,7 @@
-import type { CreateCharacter } from '@/db/index.js';
+import { type Character, type CreateCharacter } from '@/db/index.js';
 import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
 import {
+    ActiveCharacterNotFoundError,
     CharacterAlreadyExistsError,
     CharacterInsertError,
 } from '@/errors/characters.errors.js';
@@ -174,7 +175,7 @@ describe('post /characters', () => {
         expect(response.json()).toEqual({ message: 'user userId not found' });
         expect(mockCharactersService.createCharacter).toHaveBeenCalledOnce();
     });
-    it('400 when while createing character an invalid roll occur', async () => {
+    it('400 when while creating character an invalid roll occur', async () => {
         mockCharactersService.createCharacter.mockRejectedValue(
             new NegativeAdditionalDicesError(-3),
         );
@@ -192,5 +193,132 @@ describe('post /characters', () => {
             message: 'Invalid negative value for field additionalDices: -3',
         });
         expect(mockCharactersService.createCharacter).toHaveBeenCalledOnce();
+    });
+});
+
+describe('get /characters', () => {
+    it('404 when user does not exist', async () => {
+        mockCharactersService.findActiveByUserId.mockRejectedValue(
+            new UserNotFoundError('user-id'),
+        );
+        const response = await app.inject({
+            method: 'GET',
+            url: 'characters',
+        });
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toEqual({ message: 'user user-id not found' });
+    });
+    it('404 when there is no active character for given userId', async () => {
+        mockCharactersService.findActiveByUserId.mockRejectedValue(
+            new ActiveCharacterNotFoundError('user-id'),
+        );
+        const response = await app.inject({
+            method: 'GET',
+            url: 'characters',
+        });
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toEqual({
+            message: 'not found active character for user user-id',
+        });
+    });
+    it('200', async () => {
+        const character: Character = {
+            id: 1,
+            name: 'my-character',
+            armor: 2,
+            maxHealth: 11,
+            actualHealth: 11,
+            maxMana: 0,
+            actualMana: 0,
+            gold: 70,
+            characteristicValues: [
+                {
+                    id: 1,
+                    characterId: 1,
+                    characteristicId: 1,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: true,
+                },
+                {
+                    id: 2,
+                    characterId: 1,
+                    characteristicId: 2,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 3,
+                    characterId: 1,
+                    characteristicId: 3,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 4,
+                    characterId: 1,
+                    characteristicId: 4,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 5,
+                    characterId: 1,
+                    characteristicId: 5,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 6,
+                    characterId: 1,
+                    characteristicId: 6,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 7,
+                    characterId: 1,
+                    characteristicId: 7,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+                {
+                    id: 8,
+                    characterId: 1,
+                    characteristicId: 8,
+                    modifier: 0,
+                    doubleDice: false,
+                    merit: false,
+                },
+            ],
+            classAbilities: [
+                {
+                    id: 1,
+                    name: 'my-ability',
+                    tag: null,
+                    description: 'my-description',
+                },
+            ],
+            race: { id: 1, name: 'human', health: 8, mana: 0, abilities: [] },
+            class: {
+                id: 1,
+                name: 'warrior',
+                healthModifier: 3,
+                manaModifier: 0,
+            },
+        };
+        mockCharactersService.findActiveByUserId.mockResolvedValue(character);
+        const response = await app.inject({
+            method: 'GET',
+            url: 'characters',
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual(character);
     });
 });

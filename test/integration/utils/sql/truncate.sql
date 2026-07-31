@@ -10,5 +10,6 @@ TRUNCATE TABLE
   public.characteristics,
   public.characters,
   public.characteristic_values,
-  public.items
+  public.items,
+  public.character_class_abilities
 RESTART IDENTITY CASCADE;
