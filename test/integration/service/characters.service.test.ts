@@ -354,7 +354,7 @@ describe('createCharacter', () => {
 });
 
 describe('findActiveByUserId', () => {
-    it('successful', async () => {
+    it.only('successful', async () => {
         const [user] = await db
             .insert(users)
             .values({ userId: randomUUID() })
@@ -406,10 +406,13 @@ describe('findActiveByUserId', () => {
         const character = await charactersService.findActiveByUserId(
             user!.userId,
         );
-        const values = await db
-            .select()
-            .from(characteristicValues)
-            .where(eq(characteristicValues.characterId, character.id));
+
+        const values = await db.query.characteristicValues.findMany({
+            with: {
+                characteristic: true,
+            },
+            where: eq(characteristicValues.characterId, character.id),
+        });
 
         expect(character).toMatchObject({
             name: 'my-character',

@@ -239,6 +239,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: true,
+                    characteristic: {
+                        id: 1,
+                        name: 'Agilità',
+                        order: 0,
+                    },
                 },
                 {
                     id: 2,
@@ -247,6 +252,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 2,
+                        name: 'Coraggio',
+                        order: 1,
+                    },
                 },
                 {
                     id: 3,
@@ -255,6 +265,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 3,
+                        name: 'Forza',
+                        order: 2,
+                    },
                 },
                 {
                     id: 4,
@@ -263,6 +278,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 4,
+                        name: 'Intelligenza',
+                        order: 3,
+                    },
                 },
                 {
                     id: 5,
@@ -271,6 +291,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 5,
+                        name: 'Magia',
+                        order: 4,
+                    },
                 },
                 {
                     id: 6,
@@ -279,6 +304,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 6,
+                        name: 'Manualità',
+                        order: 5,
+                    },
                 },
                 {
                     id: 7,
@@ -287,6 +317,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 7,
+                        name: 'Percezione',
+                        order: 6,
+                    },
                 },
                 {
                     id: 8,
@@ -295,6 +330,11 @@ describe('get /characters', () => {
                     modifier: 0,
                     doubleDice: false,
                     merit: false,
+                    characteristic: {
+                        id: 8,
+                        name: 'Socialità',
+                        order: 7,
+                    },
                 },
             ],
             classAbilities: [

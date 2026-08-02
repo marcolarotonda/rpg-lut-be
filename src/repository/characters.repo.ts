@@ -72,7 +72,11 @@ export function createCharactersRepo(db: Db) {
             const found = await db.query.characters.findFirst({
                 with: {
                     user: true,
-                    characteristicValues: true,
+                    characteristicValues: {
+                        with: {
+                            characteristic: true,
+                        },
+                    },
                     class: true,
                     classAbilities: {
                         with: {
@@ -103,7 +107,10 @@ export function createCharactersRepo(db: Db) {
                 maxMana: found.maxMana,
                 actualMana: found.actualMana,
                 gold: found.gold,
-                characteristicValues: found.characteristicValues,
+                characteristicValues: found.characteristicValues.map((cv) => ({
+                    ...cv,
+                    characteristic: cv.characteristic,
+                })),
                 classAbilities: found.classAbilities.map(
                     (ca) => ca.classAbility,
                 ),

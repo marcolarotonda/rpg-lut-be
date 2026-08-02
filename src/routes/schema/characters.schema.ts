@@ -22,6 +22,11 @@ export const postCharacterSchema = {
     },
 };
 
+const CharacteristicSchema = Type.Object({
+    id: Type.Number({}),
+    name: Type.String({}),
+    order: Type.Number({}),
+});
 const CharacteristicValuesSchema = Type.Object({
     id: Type.Number({}),
     modifier: Type.Number({}),
@@ -29,6 +34,7 @@ const CharacteristicValuesSchema = Type.Object({
     characteristicId: Type.Number({}),
     doubleDice: Type.Boolean({}),
     merit: Type.Boolean({}),
+    characteristic: CharacteristicSchema,
 });
 
 const RaceSchema = Type.Object({

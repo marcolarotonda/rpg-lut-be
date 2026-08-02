@@ -1,7 +1,7 @@
 import { relations } from 'drizzle-orm';
 import { boolean, integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
-import { characteristics } from './characteristics.js';
+import { type Characteristic, characteristics } from './characteristics.js';
 import { characters } from './characters.js';
 
 export const characteristicValues = pgTable(
@@ -40,4 +40,6 @@ export type CharacteristicValuesInsert = Pick<
     'characterId' | 'characteristicId' | 'modifier' | 'doubleDice' | 'merit'
 >;
 
-export type CharacteristicValues = typeof characteristicValues.$inferSelect;
+export type CharacteristicValues = typeof characteristicValues.$inferSelect & {
+    characteristic: Characteristic;
+};
