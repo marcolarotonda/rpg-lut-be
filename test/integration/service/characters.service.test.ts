@@ -6,6 +6,7 @@ import {
     classAbilities,
     classDoubleDices,
     classes,
+    items,
     raceModifiers,
     races,
     users,
@@ -390,6 +391,18 @@ describe('findActiveByUserId', () => {
             },
         ]);
 
+        const insertedItems = await db
+            .insert(items)
+            .values([
+                {
+                    name: 'sword',
+                    description: 'a rusty sword',
+                    value: 100,
+                    characterId: ch.id,
+                },
+            ])
+            .returning();
+
         const character = await charactersService.findActiveByUserId(
             user!.userId,
         );
@@ -410,11 +423,12 @@ describe('findActiveByUserId', () => {
             classAbilities: [ability],
             race: race,
             class: cls,
+            items: insertedItems,
         });
     });
     it('throw UserNotFoundError', async () => {
         const nonExistentUserId = randomUUID();
-        expect(
+        await expect(
             charactersService.findActiveByUserId(nonExistentUserId),
         ).rejects.toThrow(UserNotFoundError);
     });
@@ -423,7 +437,7 @@ describe('findActiveByUserId', () => {
             .insert(users)
             .values({ userId: randomUUID() })
             .returning({ id: users.id, userId: users.userId });
-        expect(
+        await expect(
             charactersService.findActiveByUserId(user!.userId),
         ).rejects.toThrow(ActiveCharacterNotFoundError);
     });

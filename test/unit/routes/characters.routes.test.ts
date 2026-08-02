@@ -312,6 +312,16 @@ describe('get /characters', () => {
                 healthModifier: 3,
                 manaModifier: 0,
             },
+            items: [
+                {
+                    id: 1,
+                    characterId: 1,
+                    name: 'sword',
+                    description: 'a rusty sword',
+                    value: 80,
+                    quantity: 1,
+                },
+            ],
         };
         mockCharactersService.findActiveByUserId.mockResolvedValue(character);
         const response = await app.inject({

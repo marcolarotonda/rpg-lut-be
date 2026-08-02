@@ -84,6 +84,7 @@ export function createCharactersRepo(db: Db) {
                             abilities: true,
                         },
                     },
+                    items: true,
                 },
                 where: and(
                     eq(characters.userId, user.id),
@@ -108,6 +109,7 @@ export function createCharactersRepo(db: Db) {
                 ),
                 race: found.race,
                 class: found.class,
+                items: found.items,
             };
         },
     };

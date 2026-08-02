@@ -26,3 +26,5 @@ export const itemsRelations = relations(items, ({ one }) => ({
 }));
 
 export type ItemsInsert = typeof items.$inferInsert;
+
+export type Item = typeof items.$inferSelect;

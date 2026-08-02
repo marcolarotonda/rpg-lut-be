@@ -46,6 +46,15 @@ export const ClassSchema = Type.Object({
     manaModifier: Type.Number(),
 });
 
+const ItemSchema = Type.Object({
+    id: Type.Number(),
+    characterId: Type.Number(),
+    name: Type.String(),
+    description: Type.Union([Type.String(), Type.Null()]),
+    value: Type.Union([Type.Number(), Type.Null()]),
+    quantity: Type.Number(),
+});
+
 const CharacterSchema = Type.Object({
     id: Type.Number({}),
     name: Type.String({}),
@@ -59,6 +68,7 @@ const CharacterSchema = Type.Object({
     classAbilities: Type.Array(ClassAbilitiesSchema),
     race: RaceSchema,
     class: ClassSchema,
+    items: Type.Array(ItemSchema),
 });
 
 export const getCharacterSchema = {

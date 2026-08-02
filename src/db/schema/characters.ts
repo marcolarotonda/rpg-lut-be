@@ -15,6 +15,7 @@ import {
 } from './characteristic-values.js';
 import type { ClassAbility } from './class-abilities.js';
 import { type Class, classes } from './classes.js';
+import { type Item, items } from './items.js';
 import { type RaceWithAbilities, races } from './races.js';
 import { users } from './users.js';
 
@@ -63,6 +64,7 @@ export const charactersRelations = relations(characters, ({ one, many }) => ({
     }),
     characteristicValues: many(characteristicValues),
     classAbilities: many(characterClassAbilities),
+    items: many(items),
 }));
 
 export type CreateCharacter = Pick<
@@ -85,6 +87,8 @@ export type Character = Omit<
         characteristicValues: CharacteristicValues[];
     } & {
         classAbilities: ClassAbility[];
+    } & {
+        items: Item[];
     },
     'userId' | 'raceId' | 'classId' | 'createdAt' | 'updatedAt' | 'active'
 >;
