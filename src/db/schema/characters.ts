@@ -33,6 +33,7 @@ export const characters = pgTable(
         maxMana: integer('max_mana').notNull().default(0),
         actualMana: integer('actual_mana').notNull().default(0),
         gold: integer().notNull().default(0),
+        exp: integer().notNull().default(0),
         active: boolean().notNull().default(true),
         createdAt: timestamp('created_at').notNull().defaultNow(),
         updatedAt: timestamp('updated_at')

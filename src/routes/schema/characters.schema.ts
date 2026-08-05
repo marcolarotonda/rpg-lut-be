@@ -70,6 +70,7 @@ const CharacterSchema = Type.Object({
     actualMana: Type.Number({}),
     maxMana: Type.Number({}),
     gold: Type.Number({}),
+    exp: Type.Number({}),
     characteristicValues: Type.Array(CharacteristicValuesSchema),
     classAbilities: Type.Array(ClassAbilitiesSchema),
     race: RaceSchema,

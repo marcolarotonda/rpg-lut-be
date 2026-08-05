@@ -100,6 +100,7 @@ CREATE TABLE public."characters" (
 	race_id int8 NOT NULL,
 	class_id int8 NOT NULL,
 	gold int4 DEFAULT 0 NOT NULL,
+	exp int4 DEFAULT 0 NOT NULL,
 	CONSTRAINT character_pk PRIMARY KEY (id),
 	CONSTRAINT user_name UNIQUE (user_id, name),
 	CONSTRAINT characters_classes_fk FOREIGN KEY (class_id) REFERENCES public.classes(id),

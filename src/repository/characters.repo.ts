@@ -107,6 +107,7 @@ export function createCharactersRepo(db: Db) {
                 maxMana: found.maxMana,
                 actualMana: found.actualMana,
                 gold: found.gold,
+                exp: found.exp,
                 characteristicValues: found.characteristicValues.map((cv) => ({
                     ...cv,
                     characteristic: cv.characteristic,

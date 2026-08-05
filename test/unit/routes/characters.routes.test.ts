@@ -231,6 +231,7 @@ describe('get /characters', () => {
             maxMana: 0,
             actualMana: 0,
             gold: 70,
+            exp: 5,
             characteristicValues: [
                 {
                     id: 1,
