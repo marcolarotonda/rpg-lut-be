@@ -354,7 +354,7 @@ describe('createCharacter', () => {
 });
 
 describe('findActiveByUserId', () => {
-    it.only('successful', async () => {
+    it('successful', async () => {
         const [user] = await db
             .insert(users)
             .values({ userId: randomUUID() })
