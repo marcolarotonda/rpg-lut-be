@@ -86,3 +86,26 @@ export const getCharacterSchema = {
         },
     },
 };
+
+const PatchCharacterBody = Type.Partial(
+    Type.Object({
+        name: Type.String(),
+        armor: Type.Integer(),
+        actualHealth: Type.Integer(),
+        maxHealth: Type.Integer(),
+        actualMana: Type.Integer(),
+        maxMana: Type.Integer(),
+        exp: Type.Integer(),
+        gold: Type.Integer(),
+    }),
+);
+
+export const patchCharactersSchema = {
+    schema: {
+        body: PatchCharacterBody,
+        response: {
+            200: MessageSchema,
+            404: MessageSchema,
+        },
+    },
+};

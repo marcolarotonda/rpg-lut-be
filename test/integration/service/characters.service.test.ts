@@ -445,3 +445,301 @@ describe('findActiveByUserId', () => {
         ).rejects.toThrow(ActiveCharacterNotFoundError);
     });
 });
+
+describe('updateCharacter', () => {
+    it('fail on empty update', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const character = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+
+        await expect(
+            charactersService.updateCharacter(character!.id, {}),
+        ).rejects.toThrow(new Error('No values to set'));
+    });
+    it('success on updating name', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.name).toEqual('my-character');
+
+        await charactersService.updateCharacter(beforeUpdate.id, {
+            name: 'new-name',
+        });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.name).toEqual('new-name');
+    });
+    it('success on updating armor', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.armor).toEqual(2);
+
+        await charactersService.updateCharacter(beforeUpdate.id, { armor: 5 });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.armor).toEqual(5);
+    });
+    it('success on updating actualHealth', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.actualHealth).toEqual(11);
+
+        await charactersService.updateCharacter(beforeUpdate.id, {
+            actualHealth: 15,
+        });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.actualHealth).toEqual(15);
+    });
+    it('success on updating maxHealth', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.maxHealth).toEqual(11);
+
+        await charactersService.updateCharacter(beforeUpdate.id, {
+            maxHealth: 21,
+        });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.maxHealth).toEqual(21);
+    });
+    it('success on updating actualMana', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.actualMana).toEqual(0);
+
+        await charactersService.updateCharacter(beforeUpdate.id, {
+            actualMana: 2,
+        });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.actualMana).toEqual(2);
+    });
+    it('success on updating maxMana', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.maxMana).toEqual(0);
+
+        await charactersService.updateCharacter(beforeUpdate.id, {
+            maxMana: 4,
+        });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.maxMana).toEqual(4);
+    });
+    it('success on updating exp', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.exp).toEqual(0);
+
+        await charactersService.updateCharacter(beforeUpdate.id, { exp: 3 });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.exp).toEqual(3);
+    });
+    it('success on updating gold', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(beforeUpdate.gold).toEqual(70);
+
+        await charactersService.updateCharacter(beforeUpdate.id, { gold: 76 });
+        const afterUpdate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+        expect(afterUpdate.gold).toEqual(76);
+    });
+});

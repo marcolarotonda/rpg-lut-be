@@ -47,7 +47,10 @@ export const characters = pgTable(
             .notNull()
             .references(() => classes.id),
     },
-    (table) => [unique().on(table.userId, table.name)],
+    (table) => [
+        unique().on(table.userId, table.name),
+        unique().on(table.userId, table.active),
+    ],
 );
 
 export const charactersRelations = relations(characters, ({ one, many }) => ({

@@ -20,6 +20,7 @@ let app: FastifyInstance;
 const mockCharactersService = {
     createCharacter: vi.fn(),
     findActiveByUserId: vi.fn(),
+    updateCharacter: vi.fn(),
 };
 
 beforeAll(async () => {
@@ -371,5 +372,32 @@ describe('get /characters', () => {
         });
         expect(response.statusCode).toBe(200);
         expect(response.json()).toEqual(character);
+    });
+});
+
+describe('patch /characters', () => {
+    it('404 when user does not exists', async () => {
+        mockCharactersService.findActiveByUserId.mockRejectedValue(
+            new UserNotFoundError('userId'),
+        );
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/characters',
+            body: {},
+        });
+        expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
+        expect(mockCharactersService.updateCharacter).toHaveBeenCalledTimes(0);
+        expect(response.statusCode).toBe(404);
+    });
+    it('200 with empty update', async () => {
+        mockCharactersService.findActiveByUserId.mockResolvedValue({});
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/characters',
+            body: {},
+        });
+        expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
+        expect(mockCharactersService.updateCharacter).toHaveBeenCalledOnce();
+        expect(response.statusCode).toBe(200);
     });
 });

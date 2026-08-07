@@ -10,6 +10,7 @@ import {
     CharacterInsertError,
 } from '@/errors/characters.errors.js';
 import { UserNotFoundError } from '@/errors/users.errors.js';
+import type { CharacterUpdateBody } from '@/service/characters.service.js';
 import { and, eq } from 'drizzle-orm';
 
 export function createCharactersRepo(db: Db) {
@@ -119,6 +120,16 @@ export function createCharactersRepo(db: Db) {
                 class: found.class,
                 items: found.items,
             };
+        },
+
+        updateCharacter: async (
+            characterId: number,
+            update: CharacterUpdateBody,
+        ): Promise<void> => {
+            await db
+                .update(characters)
+                .set(update)
+                .where(eq(characters.id, characterId));
         },
     };
 }

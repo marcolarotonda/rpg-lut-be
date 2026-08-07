@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 
 import {
     getCharacterSchema,
+    patchCharactersSchema,
     postCharacterSchema,
 } from './schema/characters.schema.js';
 
@@ -21,6 +22,15 @@ const charactersRoutes = async (app: FastifyInstance) => {
         const character =
             await typedApp.charactersService.findActiveByUserId(userId);
         res.status(200).send(character);
+    });
+
+    typedApp.patch('/characters', patchCharactersSchema, async (req, res) => {
+        const { userId } = req.user;
+        const body = req.body;
+        const character =
+            await typedApp.charactersService.findActiveByUserId(userId);
+        await typedApp.charactersService.updateCharacter(character.id, body);
+        res.status(200).send({ message: 'character updated' });
     });
 };
 

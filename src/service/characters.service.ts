@@ -70,8 +70,25 @@ export function createCharactersService(
         findActiveByUserId: async (userId: string): Promise<Character> => {
             return await charactersRepo.findActiveByUserId(userId);
         },
+        updateCharacter: async (
+            characterId: number,
+            updateBody: CharacterUpdateBody,
+        ): Promise<void> => {
+            await charactersRepo.updateCharacter(characterId, updateBody);
+        },
     };
 }
+
+export type CharacterUpdateBody = {
+    name?: string;
+    armor?: number;
+    actualHealth?: number;
+    maxHealth?: number;
+    actualMana?: number;
+    maxMana?: number;
+    exp?: number;
+    gold?: number;
+};
 
 async function checkCharacterNotExist(
     charactersRepo: CharactersRepo,
