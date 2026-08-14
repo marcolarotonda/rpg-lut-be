@@ -1,5 +1,6 @@
 import charactersRoutes from '@/routes/characters.routes.js';
 import classesRoutes from '@/routes/classes.routes.js';
+import itemsRoute from '@/routes/items.routes.js';
 import racesRoutes from '@/routes/races.routes.js';
 import userRoutes from '@/routes/users.routes.js';
 import type { FastifyInstance } from 'fastify';
@@ -10,4 +11,5 @@ export default fp(async (app: FastifyInstance) => {
     app.register(racesRoutes);
     app.register(classesRoutes);
     app.register(charactersRoutes);
+    app.register(itemsRoute);
 });
