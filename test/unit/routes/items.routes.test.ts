@@ -12,6 +12,7 @@ let app: FastifyInstance;
 
 const mockItemsService = {
     insert: vi.fn(),
+    update: vi.fn(),
 };
 
 beforeAll(async () => {

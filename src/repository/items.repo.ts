@@ -1,6 +1,7 @@
 import type { Db } from '@/db/db.js';
-import { type ItemsInsert, items } from '@/db/schema/items.js';
+import { type ItemUpdate, type ItemsInsert, items } from '@/db/schema/items.js';
 import { ItemsInsertError } from '@/errors/items.errors.js';
+import { eq } from 'drizzle-orm';
 
 export function createItemsRepo(db: Db) {
     return {
@@ -13,6 +14,9 @@ export function createItemsRepo(db: Db) {
                 throw new ItemsInsertError(item);
             }
             return id;
+        },
+        update: async (item: ItemUpdate): Promise<void> => {
+            await db.update(items).set(item).where(eq(items.id, item.id));
         },
     };
 }

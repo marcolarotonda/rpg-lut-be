@@ -1,4 +1,4 @@
-import type { ItemsInsert } from '@/db/schema/items.js';
+import type { ItemUpdate, ItemsInsert } from '@/db/schema/items.js';
 import { UnauthorizedItemsInsertError } from '@/errors/items.errors.js';
 import type { CharactersRepo } from '@/repository/characters.repo.js';
 import type { ItemsRepo } from '@/repository/items.repo.js';
@@ -20,6 +20,9 @@ export function createItemsService(
                 throw new UnauthorizedItemsInsertError(item, userId);
             }
             return await itemsRepo.insert(item);
+        },
+        update: async (item: ItemUpdate): Promise<void> => {
+            await itemsRepo.update(item);
         },
     };
 }

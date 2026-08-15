@@ -26,3 +26,23 @@ export const postItemsSchema = {
         },
     },
 };
+
+const PatchItemBodySchema = Type.Partial(
+    Type.Object({
+        name: Type.String(),
+        description: Type.String(),
+        quantity: Type.Number(),
+        value: Type.Number(),
+    }),
+);
+
+const PatchItemParamSchema = Type.Object({
+    itemId: Type.Number(),
+});
+
+export const patchItemsSchema = {
+    schema: {
+        params: PatchItemParamSchema,
+        body: PatchItemBodySchema,
+    },
+};
