@@ -14,6 +14,7 @@ let app: FastifyInstance;
 const mockItemsService = {
     insert: vi.fn(),
     update: vi.fn(),
+    delete: vi.fn(),
 };
 
 beforeAll(async () => {
@@ -269,5 +270,16 @@ describe('patch /items', () => {
             message: 'not found item with id 1',
         });
         expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
+});
+
+describe('delete /items/:itemId', () => {
+    it('204', async () => {
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/items/1',
+        });
+        expect(response.statusCode).toBe(204);
+        expect(mockItemsService.delete).toHaveBeenCalledOnce();
     });
 });

@@ -321,3 +321,46 @@ describe('update', () => {
         ).rejects.toThrow(new ItemNotFoundError(1));
     });
 });
+
+describe('delete', () => {
+    it('successful', async () => {
+        await itemsService.delete(1);
+    });
+    it('successful after inser', async () => {
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'rougue', healthModifier: 2, manaModifier: 1 })
+            .returning({ id: classes.id });
+
+        const userId = randomUUID();
+        const [user] = await db
+            .insert(users)
+            .values({ userId: userId })
+            .returning({ id: users.id });
+        const [character] = await db
+            .insert(characters)
+            .values({
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+                userId: user!.id,
+            })
+            .returning({ id: characters.id });
+        const { itemId } = await itemsService.insert(
+            { name: 'sword', characterId: character!.id },
+            userId,
+        );
+
+        await itemsService.delete(itemId);
+
+        const [item] = await db
+            .select()
+            .from(items)
+            .where(eq(items.id, itemId));
+        expect(item).toBeUndefined();
+    });
+});

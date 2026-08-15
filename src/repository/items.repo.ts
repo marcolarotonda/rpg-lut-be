@@ -26,6 +26,9 @@ export function createItemsRepo(db: Db) {
         findById: async (id: number): Promise<Item | undefined> => {
             return await db.query.items.findFirst({ where: eq(items.id, id) });
         },
+        deleteById: async (id: number): Promise<void> => {
+            await db.delete(items).where(eq(items.id, id));
+        },
     };
 }
 

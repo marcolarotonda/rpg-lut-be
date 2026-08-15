@@ -35,6 +35,9 @@ export function createItemsService(
             }
             await itemsRepo.update(id, item);
         },
+        delete: async (id: number): Promise<void> => {
+            await itemsRepo.deleteById(id);
+        },
     };
 }
 

@@ -1,7 +1,11 @@
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
 
-import { patchItemsSchema, postItemsSchema } from './schema/items.schema.js';
+import {
+    deleteItemSchema,
+    patchItemsSchema,
+    postItemsSchema,
+} from './schema/items.schema.js';
 
 const itemsRoute = async (app: FastifyInstance) => {
     const typedApp = app.withTypeProvider<TypeBoxTypeProvider>();
@@ -18,6 +22,12 @@ const itemsRoute = async (app: FastifyInstance) => {
         const body = req.body;
         await typedApp.itemsService.update(itemId, body);
         res.status(200).send({ message: 'updated' });
+    });
+
+    typedApp.delete('/items/:itemId', deleteItemSchema, async (req, res) => {
+        const { itemId } = req.params;
+        await typedApp.itemsService.delete(itemId);
+        res.status(204).send();
     });
 };
 

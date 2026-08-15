@@ -39,18 +39,27 @@ const PatchItemBodySchema = Type.Partial(
     },
 );
 
-const PatchItemParamSchema = Type.Object({
+const ItemIdParamSchema = Type.Object({
     itemId: Type.Number(),
 });
 
 export const patchItemsSchema = {
     schema: {
-        params: PatchItemParamSchema,
+        params: ItemIdParamSchema,
         body: PatchItemBodySchema,
     },
     response: {
         200: MessageSchema,
         404: MessageSchema,
         500: MessageSchema,
+    },
+};
+
+export const deleteItemSchema = {
+    schema: {
+        params: ItemIdParamSchema,
+    },
+    response: {
+        204: Type.Null(),
     },
 };
