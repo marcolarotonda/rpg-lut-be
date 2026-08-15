@@ -18,3 +18,17 @@ export class UnauthorizedItemsInsertError extends AppError {
         this.name = 'UnauthorizedItemsInsertError';
     }
 }
+
+export class ItemNotFoundError extends AppError {
+    constructor(id: number) {
+        super(`not found item with id ${id}`, 404);
+        this.name = 'ItemNotFoundError';
+    }
+}
+
+export class EmptyItemUpdateError extends AppError {
+    constructor() {
+        super(`Updating item with empty body`, 400);
+        this.name = 'EmptyItemUpdateError';
+    }
+}

@@ -1,4 +1,5 @@
 import {
+    ItemNotFoundError,
     ItemsInsertError,
     UnauthorizedItemsInsertError,
 } from '@/errors/items.errors.js';
@@ -200,5 +201,73 @@ describe('items', () => {
             message: 'failed to insert item: {"name":"sword","characterId":2}',
         });
         expect(mockItemsService.insert).toHaveBeenCalledOnce();
+    });
+});
+
+describe('patch /items', () => {
+    it('400 when empty update', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: {},
+        });
+        expect(response.statusCode).toBe(400);
+        expect(response.json()).toEqual({
+            message: 'body must NOT have fewer than 1 properties',
+        });
+        expect(mockItemsService.update).toHaveBeenCalledTimes(0);
+    });
+    it('200 when updating name', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { name: 'new-name' },
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual({ message: 'updated' });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
+    it('200 when updating description', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { description: 'new-desc' },
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual({ message: 'updated' });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
+    it('200 when updating quantity', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { quantity: 5 },
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual({ message: 'updated' });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
+    it('200 when updating value', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { value: 220 },
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual({ message: 'updated' });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
+    it('404 when item not found', async () => {
+        mockItemsService.update.mockRejectedValue(new ItemNotFoundError(1));
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { name: 'new-name' },
+        });
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toEqual({
+            message: 'not found item with id 1',
+        });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
     });
 });

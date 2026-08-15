@@ -1,5 +1,9 @@
 import type { ItemUpdate, ItemsInsert } from '@/db/schema/items.js';
-import { UnauthorizedItemsInsertError } from '@/errors/items.errors.js';
+import {
+    EmptyItemUpdateError,
+    ItemNotFoundError,
+    UnauthorizedItemsInsertError,
+} from '@/errors/items.errors.js';
 import type { CharactersRepo } from '@/repository/characters.repo.js';
 import type { ItemsRepo } from '@/repository/items.repo.js';
 
@@ -21,8 +25,15 @@ export function createItemsService(
             }
             return await itemsRepo.insert(item);
         },
-        update: async (item: ItemUpdate): Promise<void> => {
-            await itemsRepo.update(item);
+        update: async (id: number, item: ItemUpdate): Promise<void> => {
+            if (Object.keys(item).length === 0) {
+                throw new EmptyItemUpdateError();
+            }
+            const found = await itemsRepo.findById(id);
+            if (!found) {
+                throw new ItemNotFoundError(id);
+            }
+            await itemsRepo.update(id, item);
         },
     };
 }

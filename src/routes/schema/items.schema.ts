@@ -34,6 +34,9 @@ const PatchItemBodySchema = Type.Partial(
         quantity: Type.Number(),
         value: Type.Number(),
     }),
+    {
+        minProperties: 1,
+    },
 );
 
 const PatchItemParamSchema = Type.Object({
@@ -44,5 +47,10 @@ export const patchItemsSchema = {
     schema: {
         params: PatchItemParamSchema,
         body: PatchItemBodySchema,
+    },
+    response: {
+        200: MessageSchema,
+        404: MessageSchema,
+        500: MessageSchema,
     },
 };

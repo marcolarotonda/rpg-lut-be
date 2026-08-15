@@ -16,7 +16,7 @@ const itemsRoute = async (app: FastifyInstance) => {
     typedApp.patch('/items/:itemId', patchItemsSchema, async (req, res) => {
         const { itemId } = req.params;
         const body = req.body;
-        await typedApp.itemsService.update({ id: itemId, ...body });
+        await typedApp.itemsService.update(itemId, body);
         res.status(200).send({ message: 'updated' });
     });
 };
