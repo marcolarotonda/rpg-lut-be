@@ -1,8 +1,5 @@
-import {
-    ItemNotFoundError,
-    ItemsInsertError,
-    UnauthorizedItemsInsertError,
-} from '@/errors/items.errors.js';
+import { UnauthorizedOperationError } from '@/errors/app.errors.js';
+import { ItemNotFoundError, ItemsInsertError } from '@/errors/items.errors.js';
 import itemsRoute from '@/routes/items.routes.js';
 import type { FastifyInstance } from 'fastify';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -166,23 +163,22 @@ describe('items', () => {
         });
         expect(mockItemsService.insert).toHaveBeenCalledTimes(0);
     });
-    it('401 when unauthorized items insert', async () => {
+    it('403 when unauthorized items insert', async () => {
         const item = {
             name: 'sword',
             characterId: 2,
         };
         mockItemsService.insert.mockRejectedValue(
-            new UnauthorizedItemsInsertError(item, 'userId'),
+            new UnauthorizedOperationError('ItemInsert', 'userId'),
         );
         const response = await app.inject({
             method: 'POST',
             url: '/items',
             body: item,
         });
-        expect(response.statusCode).toBe(401);
+        expect(response.statusCode).toBe(403);
         expect(response.json()).toEqual({
-            message:
-                'unathorized to insert item {"name":"sword","characterId":2} for user userId',
+            message: 'Unauthorized ItemInsert for user userId',
         });
         expect(mockItemsService.insert).toHaveBeenCalledOnce();
     });
@@ -271,6 +267,21 @@ describe('patch /items', () => {
         });
         expect(mockItemsService.update).toHaveBeenCalledOnce();
     });
+    it('403 when unauthorized patch', async () => {
+        mockItemsService.update.mockRejectedValue(
+            new UnauthorizedOperationError('ItemUpdate', 'userId'),
+        );
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/items/1',
+            body: { name: 'new-name' },
+        });
+        expect(response.statusCode).toBe(403);
+        expect(response.json()).toEqual({
+            message: 'Unauthorized ItemUpdate for user userId',
+        });
+        expect(mockItemsService.update).toHaveBeenCalledOnce();
+    });
 });
 
 describe('delete /items/:itemId', () => {
@@ -281,5 +292,31 @@ describe('delete /items/:itemId', () => {
         });
         expect(response.statusCode).toBe(204);
         expect(mockItemsService.delete).toHaveBeenCalledOnce();
+    });
+    it('404 when item not found', async () => {
+        mockItemsService.delete.mockRejectedValue(new ItemNotFoundError(1));
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/items/1',
+        });
+        expect(response.statusCode).toBe(404);
+        expect(mockItemsService.delete).toHaveBeenCalledOnce();
+        expect(response.json()).toEqual({
+            message: 'not found item with id 1',
+        });
+    });
+    it('403 when unauthorized delete', async () => {
+        mockItemsService.delete.mockRejectedValue(
+            new UnauthorizedOperationError('ItemDelete', 'userId'),
+        );
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/items/1',
+        });
+        expect(response.statusCode).toBe(403);
+        expect(mockItemsService.delete).toHaveBeenCalledOnce();
+        expect(response.json()).toEqual({
+            message: 'Unauthorized ItemDelete for user userId',
+        });
     });
 });

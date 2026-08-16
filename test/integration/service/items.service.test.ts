@@ -1,9 +1,9 @@
 import { characters, classes, items, races, users } from '@/db/index.js';
 import type { schema } from '@/db/schema.js';
+import { UnauthorizedOperationError } from '@/errors/app.errors.js';
 import {
     EmptyItemUpdateError,
     ItemNotFoundError,
-    UnauthorizedItemsInsertError,
 } from '@/errors/items.errors.js';
 import { createCharactersRepo } from '@/repository/characters.repo.js';
 import { createItemsRepo } from '@/repository/items.repo.js';
@@ -85,7 +85,7 @@ describe('insert', () => {
 
         expect(itemId).toBeGreaterThanOrEqual(1);
     });
-    it('throw UnauthorizedItemsInsertError when userId and characterId do not match', async () => {
+    it('throw UnauthorizedOperationError when userId and characterId do not match', async () => {
         const [race] = await db
             .insert(races)
             .values({ name: 'human', health: 8, mana: 0 })
@@ -113,7 +113,7 @@ describe('insert', () => {
         const item = { name: 'sword', characterId: character!.id };
         const wrongUserId = randomUUID();
         await expect(itemsService.insert(item, wrongUserId)).rejects.toThrow(
-            UnauthorizedItemsInsertError,
+            UnauthorizedOperationError,
         );
     });
 });
@@ -152,7 +152,7 @@ describe('update', () => {
             .select()
             .from(items)
             .where(eq(items.id, itemId));
-        await itemsService.update(itemId, { name: 'Sword' });
+        await itemsService.update(itemId, { name: 'Sword' }, userId);
         const [afterUpdate] = await db
             .select()
             .from(items)
@@ -192,7 +192,11 @@ describe('update', () => {
             .select()
             .from(items)
             .where(eq(items.id, itemId));
-        await itemsService.update(itemId, { description: 'a beautiful sword' });
+        await itemsService.update(
+            itemId,
+            { description: 'a beautiful sword' },
+            userId,
+        );
         const [afterUpdate] = await db
             .select()
             .from(items)
@@ -235,7 +239,7 @@ describe('update', () => {
             .select()
             .from(items)
             .where(eq(items.id, itemId));
-        await itemsService.update(itemId, { quantity: 2 });
+        await itemsService.update(itemId, { quantity: 2 }, userId);
         const [afterUpdate] = await db
             .select()
             .from(items)
@@ -275,7 +279,7 @@ describe('update', () => {
             .select()
             .from(items)
             .where(eq(items.id, itemId));
-        await itemsService.update(itemId, { value: 100 });
+        await itemsService.update(itemId, { value: 100 }, userId);
         const [afterUpdate] = await db
             .select()
             .from(items)
@@ -311,20 +315,58 @@ describe('update', () => {
             userId,
         );
 
-        await expect(itemsService.update(itemId, {})).rejects.toThrow(
+        await expect(itemsService.update(itemId, {}, userId)).rejects.toThrow(
             new EmptyItemUpdateError(),
         );
     });
     it('throw ItemNotFoundError when updating non-existeng item', async () => {
         await expect(
-            itemsService.update(1, { name: 'new-name' }),
+            itemsService.update(1, { name: 'new-name' }, 'userID'),
         ).rejects.toThrow(new ItemNotFoundError(1));
+    });
+    it('throw UnauthorizedOperationError when updating an item held by another character', async () => {
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'rougue', healthModifier: 2, manaModifier: 1 })
+            .returning({ id: classes.id });
+
+        const userId = randomUUID();
+        const [user] = await db
+            .insert(users)
+            .values({ userId: userId })
+            .returning({ id: users.id });
+        const [character] = await db
+            .insert(characters)
+            .values({
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+                userId: user!.id,
+            })
+            .returning({ id: characters.id });
+        const { itemId } = await itemsService.insert(
+            { name: 'sword', characterId: character!.id },
+            userId,
+        );
+
+        const myUserId = randomUUID();
+        await expect(
+            itemsService.update(itemId, { name: 'new-name' }, myUserId),
+        ).rejects.toThrow(
+            new UnauthorizedOperationError('ItemUpdate', myUserId),
+        );
     });
 });
 
 describe('delete', () => {
-    it('successful', async () => {
-        await itemsService.delete(1);
+    it('throw ItemNotFoundError', async () => {
+        await expect(itemsService.delete(1, 'userId')).rejects.toThrow(
+            new ItemNotFoundError(1),
+        );
     });
     it('successful after inser', async () => {
         const [race] = await db
@@ -355,12 +397,46 @@ describe('delete', () => {
             userId,
         );
 
-        await itemsService.delete(itemId);
+        await itemsService.delete(itemId, userId);
 
         const [item] = await db
             .select()
             .from(items)
             .where(eq(items.id, itemId));
         expect(item).toBeUndefined();
+    });
+    it('throw UnauthorizedOperationError when deleting an item held by another character', async () => {
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'rougue', healthModifier: 2, manaModifier: 1 })
+            .returning({ id: classes.id });
+
+        const userId = randomUUID();
+        const [user] = await db
+            .insert(users)
+            .values({ userId: userId })
+            .returning({ id: users.id });
+        const [character] = await db
+            .insert(characters)
+            .values({
+                name: 'my-character',
+                raceId: race!.id,
+                classId: cls!.id,
+                userId: user!.id,
+            })
+            .returning({ id: characters.id });
+        const { itemId } = await itemsService.insert(
+            { name: 'sword', characterId: character!.id },
+            userId,
+        );
+
+        const myUserId = randomUUID();
+        await expect(itemsService.delete(itemId, myUserId)).rejects.toThrow(
+            new UnauthorizedOperationError('ItemDelete', myUserId),
+        );
     });
 });

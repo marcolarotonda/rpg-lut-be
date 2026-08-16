@@ -9,16 +9,6 @@ export class ItemsInsertError extends AppError {
     }
 }
 
-export class UnauthorizedItemsInsertError extends AppError {
-    constructor(item: ItemsInsert, userId: string) {
-        super(
-            `unathorized to insert item ${JSON.stringify(item)} for user ${userId}`,
-            401,
-        );
-        this.name = 'UnauthorizedItemsInsertError';
-    }
-}
-
 export class ItemNotFoundError extends AppError {
     constructor(id: number) {
         super(`not found item with id ${id}`, 404);

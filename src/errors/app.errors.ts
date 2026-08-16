@@ -7,3 +7,10 @@ export class AppError extends Error {
         this.name = 'AppError';
     }
 }
+
+export class UnauthorizedOperationError extends AppError {
+    constructor(operation: string, userId: string) {
+        super(`Unauthorized ${operation} for user ${userId}`, 403);
+        this.name = 'UnauthorizedOperationError';
+    }
+}

@@ -21,7 +21,7 @@ export const postItemsSchema = {
         body: PostItemBodySchema,
         response: {
             201: InsertedItemSchema,
-            401: MessageSchema,
+            403: MessageSchema,
             500: MessageSchema,
         },
     },
@@ -50,6 +50,7 @@ export const patchItemsSchema = {
     },
     response: {
         200: MessageSchema,
+        403: MessageSchema,
         404: MessageSchema,
         500: MessageSchema,
     },
@@ -61,5 +62,8 @@ export const deleteItemSchema = {
     },
     response: {
         204: Type.Null(),
+        403: MessageSchema,
+        404: MessageSchema,
+        500: MessageSchema,
     },
 };

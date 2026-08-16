@@ -19,14 +19,16 @@ const itemsRoute = async (app: FastifyInstance) => {
 
     typedApp.patch('/items/:itemId', patchItemsSchema, async (req, res) => {
         const { itemId } = req.params;
+        const { userId } = req.user;
         const body = req.body;
-        await typedApp.itemsService.update(itemId, body);
+        await typedApp.itemsService.update(itemId, body, userId);
         res.status(200).send({ message: 'updated' });
     });
 
     typedApp.delete('/items/:itemId', deleteItemSchema, async (req, res) => {
         const { itemId } = req.params;
-        await typedApp.itemsService.delete(itemId);
+        const { userId } = req.user;
+        await typedApp.itemsService.delete(itemId, userId);
         res.status(204).send();
     });
 };
