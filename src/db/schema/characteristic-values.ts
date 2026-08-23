@@ -1,5 +1,5 @@
-import { relations } from 'drizzle-orm';
-import { boolean, integer, pgTable, unique } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import { boolean, check, integer, pgTable, unique } from 'drizzle-orm/pg-core';
 
 import { type Characteristic, characteristics } from './characteristics.js';
 import { characters } from './characters.js';
@@ -15,10 +15,13 @@ export const characteristicValues = pgTable(
             .notNull()
             .references(() => characteristics.id),
         modifier: integer().notNull().default(0),
-        doubleDice: boolean('double_dice').notNull().default(false),
+        dices: integer().notNull().default(1),
         merit: boolean().notNull().default(false),
     },
-    (table) => [unique().on(table.characterId, table.characteristicId)],
+    (table) => [
+        unique().on(table.characterId, table.characteristicId),
+        check('characteristic_values_dices_check', sql`${table.dices} >= 1`),
+    ],
 );
 
 export const characteristicValuesRelations = relations(
@@ -37,7 +40,7 @@ export const characteristicValuesRelations = relations(
 
 export type CharacteristicValuesInsert = Pick<
     typeof characteristicValues.$inferInsert,
-    'characterId' | 'characteristicId' | 'modifier' | 'doubleDice' | 'merit'
+    'characterId' | 'characteristicId' | 'modifier' | 'dices' | 'merit'
 >;
 
 export type CharacteristicValues = typeof characteristicValues.$inferSelect & {

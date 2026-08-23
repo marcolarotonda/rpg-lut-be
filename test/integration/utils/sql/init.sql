@@ -113,10 +113,11 @@ CREATE TABLE public.characteristic_values (
 	character_id int8 NOT NULL,
 	characteristic_id int8 NOT NULL,
 	modifier int8 DEFAULT 0 NOT NULL,
-	double_dice bool DEFAULT false NOT NULL,
+	dices int8 DEFAULT 1 NOT NULL,
 	merit bool DEFAULT false NOT NULL,
 	CONSTRAINT characteristic_values_character_characteristic UNIQUE (character_id, characteristic_id),
 	CONSTRAINT characteristic_values_characteristic_id PRIMARY KEY (id),
+	CONSTRAINT characteristic_values_dices_check CHECK (dices >= 1),
 	CONSTRAINT characteristic_values_character_id_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id),
 	CONSTRAINT characteristic_values_characteristic_id_fk FOREIGN KEY (characteristic_id) REFERENCES public."characteristics"(id)
 );

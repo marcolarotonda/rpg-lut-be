@@ -239,7 +239,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 1,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: true,
                     characteristic: {
                         id: 1,
@@ -252,7 +252,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 2,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 2,
@@ -265,7 +265,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 3,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 3,
@@ -278,7 +278,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 4,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 4,
@@ -291,7 +291,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 5,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 5,
@@ -304,7 +304,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 6,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 6,
@@ -317,7 +317,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 7,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 7,
@@ -330,7 +330,7 @@ describe('get /characters', () => {
                     characterId: 1,
                     characteristicId: 8,
                     modifier: 0,
-                    doubleDice: false,
+                    dices: 1,
                     merit: false,
                     characteristic: {
                         id: 8,

@@ -237,6 +237,24 @@ describe('createCharacter', () => {
             active: true,
             armor: 2,
         });
+
+        const values = await db.query.characteristicValues.findMany({
+            with: { characteristic: true },
+            where: eq(characteristicValues.characterId, character!.id),
+        });
+        const dicesByCharacteristicName = Object.fromEntries(
+            values.map((v) => [v.characteristic.name, v.dices]),
+        );
+        expect(dicesByCharacteristicName).toEqual({
+            Agilità: 2,
+            Forza: 2,
+            Coraggio: 2,
+            Intelligenza: 1,
+            Magia: 1,
+            Manualità: 1,
+            Percezione: 1,
+            Socialità: 1,
+        });
     });
     it('throw CharacterAlreadyExistsError', async () => {
         const [user] = await db

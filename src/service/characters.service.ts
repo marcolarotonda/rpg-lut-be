@@ -155,7 +155,7 @@ function computeCharacteristicValues(
         modifier:
             race.modifiers.find((m) => m.characteristicId === c.id)?.modifier ??
             0,
-        doubleDice: !!cls.doubleDices.find((dd) => dd.id === c.id),
+        dices: cls.doubleDices.find((dd) => dd.id === c.id) ? 2 : 1,
         merit: c.id == merit.id,
     }));
     return values;

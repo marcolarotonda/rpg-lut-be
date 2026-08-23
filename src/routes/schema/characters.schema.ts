@@ -32,7 +32,7 @@ const CharacteristicValuesSchema = Type.Object({
     modifier: Type.Number({}),
     characterId: Type.Number({}),
     characteristicId: Type.Number({}),
-    doubleDice: Type.Boolean({}),
+    dices: Type.Integer({ minimum: 1 }),
     merit: Type.Boolean({}),
     characteristic: CharacteristicSchema,
 });
