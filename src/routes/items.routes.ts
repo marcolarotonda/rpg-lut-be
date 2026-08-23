@@ -29,7 +29,7 @@ const itemsRoute = async (app: FastifyInstance) => {
         const { itemId } = req.params;
         const { userId } = req.user;
         await typedApp.itemsService.delete(itemId, userId);
-        res.status(204).send();
+        res.status(204).send(null);
     });
 };
 

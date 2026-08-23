@@ -47,23 +47,23 @@ export const patchItemsSchema = {
     schema: {
         params: ItemIdParamSchema,
         body: PatchItemBodySchema,
-    },
-    response: {
-        200: MessageSchema,
-        403: MessageSchema,
-        404: MessageSchema,
-        500: MessageSchema,
+        response: {
+            200: MessageSchema,
+            403: MessageSchema,
+            404: MessageSchema,
+            500: MessageSchema,
+        },
     },
 };
 
 export const deleteItemSchema = {
     schema: {
         params: ItemIdParamSchema,
-    },
-    response: {
-        204: Type.Null(),
-        403: MessageSchema,
-        404: MessageSchema,
-        500: MessageSchema,
+        response: {
+            204: Type.Null(),
+            403: MessageSchema,
+            404: MessageSchema,
+            500: MessageSchema,
+        },
     },
 };
