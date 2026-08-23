@@ -1,4 +1,5 @@
 import type { DbContainer } from './db/db.js';
+import type { CharacteristicValuesService } from './service/characteristic-values.service.js';
 import type { CharactersService } from './service/characters.service.js';
 import type { ClassesService } from './service/classes.service.js';
 import type { ItemsService } from './service/items.service.js';
@@ -32,4 +33,5 @@ export type Services = {
     classesService: ClassesService;
     charactersService: CharactersService;
     itemsService: ItemsService;
+    characteristicValuesService: CharacteristicValuesService;
 };

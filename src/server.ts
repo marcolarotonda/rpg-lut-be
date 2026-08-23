@@ -15,6 +15,7 @@ import { createClassesRepo } from './repository/classes.repo.js';
 import { createItemsRepo } from './repository/items.repo.js';
 import { createRacesRepo } from './repository/races.repo.js';
 import { createUsersRepo } from './repository/users.repo.js';
+import { createCharacteristicValuesService } from './service/characteristic-values.service.js';
 import { createCharactersService } from './service/characters.service.js';
 import { createClassesService } from './service/classes.service.js';
 import { createDiceService } from './service/dice.service.js';
@@ -126,6 +127,10 @@ function createServices(db: Db): Services {
     );
     const itemsRepo = createItemsRepo(db);
     const itemsService = createItemsService(itemsRepo, charactersRepo);
+    const characteristicValuesService = createCharacteristicValuesService(
+        charactersRepo,
+        characteristicValuesRepo,
+    );
 
     return {
         userService,
@@ -133,5 +138,6 @@ function createServices(db: Db): Services {
         classesService,
         charactersService,
         itemsService,
+        characteristicValuesService,
     };
 }

@@ -8,7 +8,7 @@ import { CharacteristicsNotInitializedError } from '@/errors/characteristics.err
 import { CharacterAlreadyExistsError } from '@/errors/characters.errors.js';
 import { ClassNotFoundError } from '@/errors/classes-errors.js';
 import { RaceNotFoundError } from '@/errors/races.errors.js';
-import type { characteristicValuesRepo } from '@/repository/characteristic-values.repo.js';
+import type { CharacteristicValuesRepo } from '@/repository/characteristic-values.repo.js';
 import type { CharacteristicsRepo } from '@/repository/characteristics-repo.js';
 import type { CharactersRepo } from '@/repository/characters.repo.js';
 import type { ClassesRepo } from '@/repository/classes.repo.js';
@@ -22,7 +22,7 @@ export function createCharactersService(
     racesRepo: RacesRepo,
     classesRepo: ClassesRepo,
     characteristicsRepo: CharacteristicsRepo,
-    characteristicValuesRepo: characteristicValuesRepo,
+    characteristicValuesRepo: CharacteristicValuesRepo,
     diceService: DiceService,
 ) {
     return {
