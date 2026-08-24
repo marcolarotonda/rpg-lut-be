@@ -1,3 +1,4 @@
+import characteristicValuesRoutes from '@/routes/characteristic-values.routes.js';
 import charactersRoutes from '@/routes/characters.routes.js';
 import classesRoutes from '@/routes/classes.routes.js';
 import itemsRoute from '@/routes/items.routes.js';
@@ -12,4 +13,5 @@ export default fp(async (app: FastifyInstance) => {
     app.register(classesRoutes);
     app.register(charactersRoutes);
     app.register(itemsRoute);
+    app.register(characteristicValuesRoutes);
 });
