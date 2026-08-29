@@ -1,6 +1,7 @@
 import characterClassAbilitiesRoutes from '@/routes/character-class-abilities.routes.js';
 import characteristicValuesRoutes from '@/routes/characteristic-values.routes.js';
 import charactersRoutes from '@/routes/characters.routes.js';
+import classAbilitiesRoutes from '@/routes/class-abilities.routes.js';
 import classesRoutes from '@/routes/classes.routes.js';
 import itemsRoute from '@/routes/items.routes.js';
 import racesRoutes from '@/routes/races.routes.js';
@@ -16,4 +17,5 @@ export default fp(async (app: FastifyInstance) => {
     app.register(itemsRoute);
     app.register(characteristicValuesRoutes);
     app.register(characterClassAbilitiesRoutes);
+    app.register(classAbilitiesRoutes);
 });

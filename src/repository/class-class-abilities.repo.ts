@@ -15,11 +15,6 @@ export function createClassClassAbilitiesRepo(db: Db) {
                 ),
             });
         },
-        findByClass: async (classId: number): Promise<ClassClassAbility[]> => {
-            return await db.query.classClassAbilities.findMany({
-                where: eq(classClassAbilities.classId, classId),
-            });
-        },
     };
 }
 

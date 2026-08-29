@@ -12,6 +12,7 @@ import { createCharacterClassAbilities as createCharacterClassAbilitiesRepo } fr
 import { createCharacteristicValuesRepo } from './repository/characteristic-values.repo.js';
 import { createCharacteristicsRepo } from './repository/characteristics-repo.js';
 import { createCharactersRepo } from './repository/characters.repo.js';
+import { createClassAbilitiesRepo } from './repository/class-abilities.repo.js';
 import { createClassClassAbilitiesRepo } from './repository/class-class-abilities.repo.js';
 import { createClassesRepo } from './repository/classes.repo.js';
 import { createItemsRepo } from './repository/items.repo.js';
@@ -20,6 +21,7 @@ import { createUsersRepo } from './repository/users.repo.js';
 import { createCharacterClassAbilitiesService } from './service/character-class-abilities.service.js';
 import { createCharacteristicValuesService } from './service/characteristic-values.service.js';
 import { createCharactersService } from './service/characters.service.js';
+import { createClassAbilitiesService } from './service/class-abilities.service.js';
 import { createClassesService } from './service/classes.service.js';
 import { createDiceService } from './service/dice.service.js';
 import { createItemsService } from './service/items.service.js';
@@ -141,6 +143,9 @@ function createServices(db: Db): Services {
         charactersRepo,
         classClassAbilitiesRepo,
     );
+    const classAbilitiesRepo = createClassAbilitiesRepo(db);
+    const classAbilitiesService =
+        createClassAbilitiesService(classAbilitiesRepo);
 
     return {
         userService,
@@ -150,5 +155,6 @@ function createServices(db: Db): Services {
         itemsService,
         characteristicValuesService,
         characterClassAbilitiesService,
+        classAbilitiesService,
     };
 }
