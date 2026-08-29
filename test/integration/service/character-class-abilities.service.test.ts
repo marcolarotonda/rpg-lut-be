@@ -195,3 +195,94 @@ describe('addClassAbilityToCharacter', () => {
         ).rejects.toThrow(ClassAbilityIncompatibleWithClass);
     });
 });
+
+describe('deleteClassAbilityFromCharacter', () => {
+    it('should delete the class ability for the character', async () => {
+        const { user, character } = await createCharacterForUser();
+        const [ability] = await db
+            .insert(classAbilities)
+            .values({ name: 'my-ability', description: 'my-description' })
+            .returning({ id: classAbilities.id });
+        await db.insert(characterClassAbilities).values({
+            characterId: character.id,
+            classAbilityId: ability!.id,
+        });
+
+        await characterClassAbilitiesService.deleteClassAbilityFromCharacter(
+            user.userId,
+            ability!.id,
+        );
+
+        const [deleted] = await db
+            .select()
+            .from(characterClassAbilities)
+            .where(
+                and(
+                    eq(characterClassAbilities.characterId, character.id),
+                    eq(characterClassAbilities.classAbilityId, ability!.id),
+                ),
+            )
+            .limit(1);
+        expect(deleted).toBeUndefined();
+    });
+
+    it('should not throw and leave data untouched when the character does not own the class ability', async () => {
+        const { user, character } = await createCharacterForUser();
+        const [ownedAbility] = await db
+            .insert(classAbilities)
+            .values({ name: 'owned-ability', description: 'description' })
+            .returning({ id: classAbilities.id });
+        await db.insert(characterClassAbilities).values({
+            characterId: character.id,
+            classAbilityId: ownedAbility!.id,
+        });
+        const [notOwnedAbility] = await db
+            .insert(classAbilities)
+            .values({ name: 'not-owned-ability', description: 'description' })
+            .returning({ id: classAbilities.id });
+
+        await expect(
+            characterClassAbilitiesService.deleteClassAbilityFromCharacter(
+                user.userId,
+                notOwnedAbility!.id,
+            ),
+        ).resolves.toBeUndefined();
+
+        const [stillOwned] = await db
+            .select()
+            .from(characterClassAbilities)
+            .where(
+                and(
+                    eq(characterClassAbilities.characterId, character.id),
+                    eq(
+                        characterClassAbilities.classAbilityId,
+                        ownedAbility!.id,
+                    ),
+                ),
+            )
+            .limit(1);
+        expect(stillOwned).toBeDefined();
+    });
+
+    it('should throw UserNotFoundError when user does not exist', async () => {
+        const nonExistentUserId = randomUUID();
+        await expect(
+            characterClassAbilitiesService.deleteClassAbilityFromCharacter(
+                nonExistentUserId,
+                1,
+            ),
+        ).rejects.toThrow(UserNotFoundError);
+    });
+
+    it('should throw ActiveCharacterNotFoundError when user has no active character', async () => {
+        const userId = randomUUID();
+        await db.insert(users).values({ userId });
+
+        await expect(
+            characterClassAbilitiesService.deleteClassAbilityFromCharacter(
+                userId,
+                1,
+            ),
+        ).rejects.toThrow(ActiveCharacterNotFoundError);
+    });
+});

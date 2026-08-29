@@ -30,6 +30,16 @@ export function createCharacterClassAbilitiesService(
                 classAbilityId,
             );
         },
+        deleteClassAbilityFromCharacter: async (
+            userId: string,
+            classAbilityId: number,
+        ) => {
+            const character = await charactersRepo.findActiveByUserId(userId);
+            await characterClassAbilitiesRepo.delete(
+                character.id,
+                classAbilityId,
+            );
+        },
     };
 }
 
