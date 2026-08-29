@@ -2,6 +2,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
 
 import {
+    deleteCharacterSchema,
     getCharacterSchema,
     patchCharactersSchema,
     postCharacterSchema,
@@ -31,6 +32,14 @@ const charactersRoutes = async (app: FastifyInstance) => {
             await typedApp.charactersService.findActiveByUserId(userId);
         await typedApp.charactersService.updateCharacter(character.id, body);
         res.status(200).send({ message: 'character updated' });
+    });
+
+    typedApp.delete('/characters', deleteCharacterSchema, async (req, res) => {
+        const { userId } = req.user;
+        const character =
+            await typedApp.charactersService.findActiveByUserId(userId);
+        await typedApp.charactersService.deactivateCharacter(character.id);
+        res.status(204).send(null);
     });
 };
 

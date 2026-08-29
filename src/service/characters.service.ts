@@ -76,6 +76,10 @@ export function createCharactersService(
         ): Promise<void> => {
             await charactersRepo.updateCharacter(characterId, updateBody);
         },
+
+        deactivateCharacter: async (characterId: number) => {
+            await charactersRepo.deactivate(characterId);
+        },
     };
 }
 

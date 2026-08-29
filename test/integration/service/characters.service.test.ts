@@ -761,3 +761,43 @@ describe('updateCharacter', () => {
         expect(afterUpdate.gold).toEqual(76);
     });
 });
+
+describe('deactivateCharacter', () => {
+    it('success', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'my-character',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+
+        const beforeDeactivate = await charactersService.findActiveByUserId(
+            user!.userId,
+        );
+
+        await charactersService.deactivateCharacter(beforeDeactivate.id);
+
+        const [character] = await db
+            .select()
+            .from(characters)
+            .where(eq(characters.id, beforeDeactivate.id))
+            .limit(1);
+        expect(character).toMatchObject({ active: false });
+        await expect(
+            charactersService.findActiveByUserId(user!.userId),
+        ).rejects.toThrow(ActiveCharacterNotFoundError);
+    });
+});

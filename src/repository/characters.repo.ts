@@ -131,6 +131,13 @@ export function createCharactersRepo(db: Db) {
                 .set(update)
                 .where(eq(characters.id, characterId));
         },
+
+        deactivate: async (characterId: number) => {
+            await db
+                .update(characters)
+                .set({ active: false })
+                .where(eq(characters.id, characterId));
+        },
     };
 }
 

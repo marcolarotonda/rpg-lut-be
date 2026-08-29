@@ -109,3 +109,12 @@ export const patchCharactersSchema = {
         },
     },
 };
+
+export const deleteCharacterSchema = {
+    schema: {
+        response: {
+            204: Type.Null(),
+            404: MessageSchema,
+        },
+    },
+};

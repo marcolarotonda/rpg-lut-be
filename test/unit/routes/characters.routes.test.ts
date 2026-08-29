@@ -21,6 +21,7 @@ const mockCharactersService = {
     createCharacter: vi.fn(),
     findActiveByUserId: vi.fn(),
     updateCharacter: vi.fn(),
+    deactivateCharacter: vi.fn(),
 };
 
 beforeAll(async () => {
@@ -399,5 +400,53 @@ describe('patch /characters', () => {
         expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
         expect(mockCharactersService.updateCharacter).toHaveBeenCalledOnce();
         expect(response.statusCode).toBe(200);
+    });
+});
+
+describe('delete /characters', () => {
+    it('404 when user does not exists', async () => {
+        mockCharactersService.findActiveByUserId.mockRejectedValue(
+            new UserNotFoundError('userId'),
+        );
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/characters',
+        });
+        expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
+        expect(mockCharactersService.deactivateCharacter).toHaveBeenCalledTimes(
+            0,
+        );
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toEqual({ message: 'user userId not found' });
+    });
+    it('404 when there is no active character', async () => {
+        mockCharactersService.findActiveByUserId.mockRejectedValue(
+            new ActiveCharacterNotFoundError('userId'),
+        );
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/characters',
+        });
+        expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
+        expect(mockCharactersService.deactivateCharacter).toHaveBeenCalledTimes(
+            0,
+        );
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toEqual({
+            message: 'not found active character for user userId',
+        });
+    });
+    it('204', async () => {
+        mockCharactersService.findActiveByUserId.mockResolvedValue({ id: 1 });
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/characters',
+        });
+        expect(mockCharactersService.findActiveByUserId).toHaveBeenCalledOnce();
+        expect(
+            mockCharactersService.deactivateCharacter,
+        ).toHaveBeenCalledOnce();
+        expect(response.statusCode).toBe(204);
+        expect(response.body).toBe('');
     });
 });
