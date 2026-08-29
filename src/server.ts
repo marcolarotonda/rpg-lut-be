@@ -8,13 +8,16 @@ import type {
 import 'dotenv/config';
 
 import { type Db, createDb } from './db/db.js';
+import { createCharacterClassAbilities as createCharacterClassAbilitiesRepo } from './repository/character-class-abilities.repo.js';
 import { createCharacteristicValuesRepo } from './repository/characteristic-values.repo.js';
 import { createCharacteristicsRepo } from './repository/characteristics-repo.js';
 import { createCharactersRepo } from './repository/characters.repo.js';
+import { createClassClassAbilitiesRepo } from './repository/class-class-abilities.repo.js';
 import { createClassesRepo } from './repository/classes.repo.js';
 import { createItemsRepo } from './repository/items.repo.js';
 import { createRacesRepo } from './repository/races.repo.js';
 import { createUsersRepo } from './repository/users.repo.js';
+import { createCharacterClassAbilitiesService } from './service/character-class-abilities.service.js';
 import { createCharacteristicValuesService } from './service/characteristic-values.service.js';
 import { createCharactersService } from './service/characters.service.js';
 import { createClassesService } from './service/classes.service.js';
@@ -131,6 +134,13 @@ function createServices(db: Db): Services {
         charactersRepo,
         characteristicValuesRepo,
     );
+    const characterClassAbilitiesRepo = createCharacterClassAbilitiesRepo(db);
+    const classClassAbilitiesRepo = createClassClassAbilitiesRepo(db);
+    const characterClassAbilitiesService = createCharacterClassAbilitiesService(
+        characterClassAbilitiesRepo,
+        charactersRepo,
+        classClassAbilitiesRepo,
+    );
 
     return {
         userService,
@@ -139,5 +149,6 @@ function createServices(db: Db): Services {
         charactersService,
         itemsService,
         characteristicValuesService,
+        characterClassAbilitiesService,
     };
 }

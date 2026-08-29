@@ -12,4 +12,8 @@ export default fp(async (app: FastifyInstance, services: Services) => {
         'characteristicValuesService',
         services.characteristicValuesService,
     );
+    app.decorate(
+        'characterClassAbilitiesService',
+        services.characterClassAbilitiesService,
+    );
 });

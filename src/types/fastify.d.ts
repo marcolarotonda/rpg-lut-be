@@ -1,3 +1,4 @@
+import type { CharacterClassAbilitiesService } from '@/service/character-class-abilities.service.ts';
 import type { CharacteristicValuesService } from '@/service/characteristic-values.service.ts';
 import type { CharactersService } from '@/service/characters.service.ts';
 import type { ClassesService } from '@/service/classes.service.ts';
@@ -13,5 +14,6 @@ declare module 'fastify' {
         charactersService: CharactersService;
         itemsService: ItemsService;
         characteristicValuesService: CharacteristicValuesService;
+        characterClassAbilitiesService: CharacterClassAbilitiesService;
     }
 }

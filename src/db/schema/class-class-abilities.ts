@@ -9,16 +9,16 @@ export const classClassAbilities = pgTable(
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
         classId: integer('class_id').notNull(),
-        classAbilitiesId: integer('class_abilities_id').notNull(),
+        classAbilityId: integer('class_ability_id').notNull(),
     },
-    (table) => [unique().on(table.classId, table.classAbilitiesId)],
+    (table) => [unique().on(table.classId, table.classAbilityId)],
 );
 
 export const classClassAbilitiesRelations = relations(
     classClassAbilities,
     ({ one }) => ({
         ability: one(classAbilities, {
-            fields: [classClassAbilities.classAbilitiesId],
+            fields: [classClassAbilities.classAbilityId],
             references: [classAbilities.id],
         }),
         class: one(classes, {
@@ -28,8 +28,8 @@ export const classClassAbilitiesRelations = relations(
     }),
 );
 
-export type ClassClassAbilities = typeof classClassAbilities.$inferSelect;
+export type ClassClassAbility = typeof classClassAbilities.$inferSelect;
 
-export type ClassClassAbilitiesVerbose = ClassClassAbilities & {
+export type ClassClassAbilitiesVerbose = ClassClassAbility & {
     ability: ClassAbility;
 };

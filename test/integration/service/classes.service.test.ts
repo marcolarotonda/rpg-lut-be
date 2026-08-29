@@ -113,7 +113,7 @@ describe('findAll', () => {
         await db.insert(classClassAbilities).values([
             {
                 classId: cls!.id,
-                classAbilitiesId: ability!.id,
+                classAbilityId: ability!.id,
             },
         ]);
         const characteristics: Characteristic[] =

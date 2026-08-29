@@ -77,10 +77,10 @@ CREATE TABLE public.class_abilities (
 CREATE TABLE public.class_class_abilities (
 	id int8 GENERATED ALWAYS AS IDENTITY NOT NULL,
 	class_id int8 NOT NULL,
-	class_abilities_id int8 NOT NULL,
+	class_ability_id int8 NOT NULL,
 	CONSTRAINT class_class_abilities_pk PRIMARY KEY (id),
-	CONSTRAINT class_class_abilities_unique UNIQUE (class_id, class_abilities_id),
-	CONSTRAINT class_class_abilities_class_abilities_id_fk FOREIGN KEY (class_abilities_id) REFERENCES public.class_abilities(id),
+	CONSTRAINT class_class_abilities_unique UNIQUE (class_id, class_ability_id),
+	CONSTRAINT class_class_abilities_class_ability_id_fk FOREIGN KEY (class_ability_id) REFERENCES public.class_abilities(id),
 	CONSTRAINT class_class_abilities_class_id_fk FOREIGN KEY (class_id) REFERENCES public.classes(id)
 );
 
