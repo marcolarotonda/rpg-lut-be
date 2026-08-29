@@ -11,7 +11,7 @@ export const postCharacterClassAbilitiesSchema = {
     schema: {
         body: PostCharacterClassAbilitiesBody,
         response: {
-            204: Type.Null(),
+            201: Type.Null(),
             404: MessageSchema,
             409: MessageSchema,
         },

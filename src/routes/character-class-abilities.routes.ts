@@ -16,7 +16,7 @@ const characterClassAbilitiesRoutes = async (app: FastifyInstance) => {
                 userId,
                 classAbilityId,
             );
-            res.status(204).send(null);
+            res.status(201).send(null);
         },
     );
 };

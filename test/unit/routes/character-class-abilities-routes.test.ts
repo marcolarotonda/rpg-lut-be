@@ -37,7 +37,7 @@ describe('post character-class-abilities', () => {
             url: '/character-class-abilities',
             body: { classAbilityId: 1 },
         });
-        expect(response.statusCode).toBe(204);
+        expect(response.statusCode).toBe(201);
         expect(
             mockCharacterClassAbilitiesService.addClassAbilityToCharacter,
         ).toHaveBeenCalledOnce();
