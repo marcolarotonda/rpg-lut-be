@@ -118,7 +118,7 @@ CREATE TABLE public.characteristic_values (
 	CONSTRAINT characteristic_values_character_characteristic UNIQUE (character_id, characteristic_id),
 	CONSTRAINT characteristic_values_characteristic_id PRIMARY KEY (id),
 	CONSTRAINT characteristic_values_dices_check CHECK (dices >= 1),
-	CONSTRAINT characteristic_values_character_id_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id),
+	CONSTRAINT characteristic_values_character_id_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id) ON DELETE CASCADE,
 	CONSTRAINT characteristic_values_characteristic_id_fk FOREIGN KEY (characteristic_id) REFERENCES public."characteristics"(id)
 );
 
