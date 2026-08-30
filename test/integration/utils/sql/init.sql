@@ -131,7 +131,7 @@ CREATE TABLE public.items (
 	description text NULL,
 	CONSTRAINT items_pkey PRIMARY KEY (id),
 	CONSTRAINT items_unique UNIQUE (character_id, name),
-	CONSTRAINT items_characters_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id)
+	CONSTRAINT items_characters_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id) ON DELETE CASCADE
 );
 
 CREATE TABLE public.character_class_abilities (
