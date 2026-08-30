@@ -140,6 +140,6 @@ CREATE TABLE public.character_class_abilities (
 	class_ability_id int8 NOT NULL,
 	CONSTRAINT character_class_abilities_pk PRIMARY KEY (id),
 	CONSTRAINT character_class_abilities_unique UNIQUE (character_id, class_ability_id),
-	CONSTRAINT character_class_abilities_characters_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id),
+	CONSTRAINT character_class_abilities_characters_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id) ON DELETE CASCADE,
 	CONSTRAINT character_class_abilities_class_abilities_fk FOREIGN KEY (class_ability_id) REFERENCES public.class_abilities(id)
 );
