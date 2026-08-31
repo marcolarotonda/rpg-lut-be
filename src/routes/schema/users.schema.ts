@@ -1,8 +1,4 @@
-import { Type } from 'typebox';
-
-const MessageSchema = Type.Object({
-    message: Type.String({}),
-});
+import { MessageSchema } from './common.schema.js';
 
 export const getUserSchema = {
     schema: {

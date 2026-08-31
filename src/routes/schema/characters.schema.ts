@@ -1,11 +1,8 @@
 import { Type } from 'typebox';
 
 import { ClassAbilitiesSchema } from './classes.schema.js';
+import { MessageSchema } from './common.schema.js';
 import { RaceAbilitySchema } from './races.schema.js';
-
-export const MessageSchema = Type.Object({
-    message: Type.String({}),
-});
 
 const PostCharacterBodySchema = Type.Object({
     name: Type.String({}),
