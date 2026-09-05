@@ -65,6 +65,30 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
+describe('retrieve', () => {
+    it('returns the stored initiative items', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
+            { id: 2, combatant: 'Goblin', value: 5, order: 1 },
+        ]);
+
+        const result = await initiativeService.retrieve();
+
+        expect(result).toEqual([
+            { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
+            { id: 2, combatant: 'Goblin', value: 5, order: 1 },
+        ]);
+    });
+
+    it('returns an empty array when nothing has been stored', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([]);
+
+        const result = await initiativeService.retrieve();
+
+        expect(result).toEqual([]);
+    });
+});
+
 describe('calculate', () => {
     it('throws CharacteristicValueNotFoundError when a character has no Coraggio value', async () => {
         vi.mocked(charactersRepo.findAllActive).mockResolvedValue([

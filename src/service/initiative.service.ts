@@ -29,6 +29,9 @@ export function createInitiativeService(
     diceService: DiceService,
 ) {
     return {
+        retrieve: async (): Promise<InitiativeItem[]> => {
+            return await initiativeItemRepo.findAll();
+        },
         calculate: async (): Promise<InitiativeItem[]> => {
             return await db.transaction(async (tx) => {
                 await initiativeItemRepo.truncate(tx);

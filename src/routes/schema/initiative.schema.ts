@@ -9,6 +9,13 @@ const InitiativeSchema = Type.Array(
         order: Type.Number(),
     }),
 );
+export const getInitiativeSchema = {
+    schema: {
+        response: {
+            200: InitiativeSchema,
+        },
+    },
+};
 export const postInitiativeSchema = {
     schema: {
         response: {

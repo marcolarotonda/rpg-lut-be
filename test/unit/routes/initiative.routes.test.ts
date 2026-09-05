@@ -8,6 +8,7 @@ import { initApp } from '../utils/unit.test.utils.js';
 let app: FastifyInstance;
 
 const mockInitiativeService = {
+    retrieve: vi.fn(),
     calculate: vi.fn(),
     calculateFromRequest: vi.fn(),
 };
@@ -22,6 +23,37 @@ beforeAll(async () => {
 
 beforeEach(() => {
     vi.clearAllMocks();
+});
+
+describe('get /initiative', () => {
+    it('200 returns the stored initiative order', async () => {
+        const initiative = [
+            { combatant: 'Aragorn', value: 9, order: 0 },
+            { combatant: 'Legolas', value: 4, order: 1 },
+        ];
+        mockInitiativeService.retrieve.mockResolvedValue(initiative);
+
+        const response = await app.inject({
+            method: 'GET',
+            url: '/initiative',
+        });
+
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual(initiative);
+        expect(mockInitiativeService.retrieve).toHaveBeenCalledOnce();
+    });
+
+    it('200 returns an empty array when no initiative has been stored', async () => {
+        mockInitiativeService.retrieve.mockResolvedValue([]);
+
+        const response = await app.inject({
+            method: 'GET',
+            url: '/initiative',
+        });
+
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual([]);
+    });
 });
 
 describe('post /initiative', () => {

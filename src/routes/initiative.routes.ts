@@ -2,12 +2,18 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
 
 import {
+    getInitiativeSchema,
     postInitiativeAddSchema,
     postInitiativeSchema,
 } from './schema/initiative.schema.js';
 
 const initiativeRoutes = async (app: FastifyInstance) => {
     const typedApp = app.withTypeProvider<TypeBoxTypeProvider>();
+
+    typedApp.get('/initiative', getInitiativeSchema, async (_req, res) => {
+        const initiative = await typedApp.initiativeService.retrieve();
+        res.status(200).send(initiative);
+    });
 
     typedApp.post('/initiative', postInitiativeSchema, async (_req, res) => {
         const initiative = await typedApp.initiativeService.calculate();
