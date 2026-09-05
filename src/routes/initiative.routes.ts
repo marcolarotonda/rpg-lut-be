@@ -2,6 +2,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
 
 import {
+    deleteInitiativeSchema,
     getInitiativeSchema,
     postInitiativeAddSchema,
     postInitiativeSchema,
@@ -19,6 +20,15 @@ const initiativeRoutes = async (app: FastifyInstance) => {
         const initiative = await typedApp.initiativeService.calculate();
         res.status(200).send(initiative);
     });
+
+    typedApp.delete(
+        '/initiative',
+        deleteInitiativeSchema,
+        async (_req, res) => {
+            await typedApp.initiativeService.delete();
+            res.status(204).send(null);
+        },
+    );
 
     typedApp.post(
         '/initiative/add',

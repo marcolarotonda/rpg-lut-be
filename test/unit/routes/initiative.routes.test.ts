@@ -11,6 +11,7 @@ const mockInitiativeService = {
     retrieve: vi.fn(),
     calculate: vi.fn(),
     calculateFromRequest: vi.fn(),
+    delete: vi.fn(),
 };
 
 beforeAll(async () => {
@@ -89,6 +90,21 @@ describe('post /initiative', () => {
             message: 'characteristic value Coraggio not set for character 1',
         });
         expect(mockInitiativeService.calculate).toHaveBeenCalledOnce();
+    });
+});
+
+describe('delete /initiative', () => {
+    it('204 clears the stored initiative', async () => {
+        mockInitiativeService.delete.mockResolvedValue(undefined);
+
+        const response = await app.inject({
+            method: 'DELETE',
+            url: '/initiative',
+        });
+
+        expect(response.statusCode).toBe(204);
+        expect(response.body).toBe('');
+        expect(mockInitiativeService.delete).toHaveBeenCalledOnce();
     });
 });
 

@@ -65,6 +65,15 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
+describe('delete', () => {
+    it('truncates the stored initiative', async () => {
+        await initiativeService.delete();
+
+        expect(initiativeItemRepo.truncate).toHaveBeenCalledOnce();
+        expect(initiativeItemRepo.truncate).toHaveBeenCalledWith();
+    });
+});
+
 describe('retrieve', () => {
     it('returns the stored initiative items', async () => {
         vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([

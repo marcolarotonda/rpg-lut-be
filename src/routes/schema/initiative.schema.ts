@@ -25,6 +25,14 @@ export const postInitiativeSchema = {
     },
 };
 
+export const deleteInitiativeSchema = {
+    schema: {
+        response: {
+            204: Type.Null(),
+        },
+    },
+};
+
 const PostInitiativeAddBodySchema = Type.Array(
     Type.Object({
         name: Type.String(),
