@@ -6,7 +6,7 @@ import {
     CharacterInsertError,
 } from '@/errors/characters.errors.js';
 import { ClassNotFoundError } from '@/errors/classes-errors.js';
-import { NegativeAdditionalDicesError } from '@/errors/dice.errors.js';
+import { NegativeDicesError } from '@/errors/dice.errors.js';
 import { RaceNotFoundError } from '@/errors/races.errors.js';
 import { UserNotFoundError } from '@/errors/users.errors.js';
 import charactersRoutes from '@/routes/characters.routes.js';
@@ -179,7 +179,7 @@ describe('post /characters', () => {
     });
     it('400 when while creating character an invalid roll occur', async () => {
         mockCharactersService.createCharacter.mockRejectedValue(
-            new NegativeAdditionalDicesError(-3),
+            new NegativeDicesError(-3),
         );
         const response = await app.inject({
             method: 'POST',
@@ -192,7 +192,7 @@ describe('post /characters', () => {
         });
         expect(response.statusCode).toBe(400);
         expect(response.json()).toEqual({
-            message: 'Invalid negative value for field additionalDices: -3',
+            message: 'Invalid negative value for field dices: -3',
         });
         expect(mockCharactersService.createCharacter).toHaveBeenCalledOnce();
     });

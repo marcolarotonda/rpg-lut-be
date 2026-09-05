@@ -1,11 +1,10 @@
-import { NegativeAdditionalDicesError } from '@/errors/dice.errors.js';
+import { NegativeDicesError } from '@/errors/dice.errors.js';
 
 export type DiceSize = 4 | 6 | 8 | 10 | 12 | 20;
 export type RollOptions = {
     dice?: DiceSize;
     modifier?: number;
-    double?: boolean;
-    additionalDices?: number;
+    dices?: number;
     merit?: boolean;
 };
 export function createDiceService() {
@@ -14,18 +13,15 @@ export function createDiceService() {
             const {
                 dice = 10,
                 modifier = 0,
-                double = false,
-                additionalDices = 0,
+                dices = 1,
                 merit = false,
             } = options;
 
-            if (additionalDices < 0) {
-                throw new NegativeAdditionalDicesError(additionalDices);
+            if (dices < 0) {
+                throw new NegativeDicesError(dices);
             }
 
-            const diceCount = 1 + Number(double) + additionalDices;
-
-            const results = Array.from({ length: diceCount }, () =>
+            const results = Array.from({ length: dices }, () =>
                 rollWithMerit(dice, merit),
             );
 

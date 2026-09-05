@@ -1,4 +1,4 @@
-import { NegativeAdditionalDicesError } from '@/errors/dice.errors.js';
+import { NegativeDicesError } from '@/errors/dice.errors.js';
 import { type DiceService, createDiceService } from '@/service/dice.service.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,9 +13,9 @@ afterEach(() => {
 });
 
 describe('roll', () => {
-    it('throw NegativeAdditionalDicesError additionalDices is < 0', () => {
-        expect(() => diceService.roll({ additionalDices: -1 })).toThrow(
-            NegativeAdditionalDicesError,
+    it('throw NegativeDicesError dices is < 0', () => {
+        expect(() => diceService.roll({ dices: -1 })).toThrow(
+            NegativeDicesError,
         );
     });
 
@@ -31,19 +31,13 @@ describe('roll', () => {
         expect(result).toBe(10);
     });
 
-    it('rolls two dice when double is true and takes the max', () => {
+    it('rolls two dice when dices = 2 and takes the max', () => {
         const randomSpy = vi.spyOn(Math, 'random');
         randomSpy.mockReturnValueOnce(0.2);
         randomSpy.mockReturnValueOnce(0.9);
-        const result = diceService.roll({ double: true });
+        const result = diceService.roll({ dices: 2 });
         expect(result).toBe(9);
         expect(randomSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('rolls dice count = 1 + double + additionalDices', () => {
-        const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
-        diceService.roll({ double: true, additionalDices: 2 });
-        expect(randomSpy).toHaveBeenCalledTimes(4);
     });
 
     it('rerolls when merit is true and first roll is <= 2', () => {
