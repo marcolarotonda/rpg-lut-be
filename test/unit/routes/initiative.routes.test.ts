@@ -178,7 +178,7 @@ describe('patch /initiative/:id', () => {
 
 describe('post /initiative/add', () => {
     it('200 returns the initiative computed from the request body', async () => {
-        const body = [{ name: 'Goblin', quantity: 2 }];
+        const body = { name: 'Goblin', quantity: 2 };
         const initiative = [
             { combatant: 'Goblin', value: 6, order: 0 },
             { combatant: 'Goblin', value: 3, order: 1 },
@@ -198,11 +198,11 @@ describe('post /initiative/add', () => {
         );
     });
 
-    it('400 when the request body is not an array', async () => {
+    it('400 when the request body is an array', async () => {
         const response = await app.inject({
             method: 'POST',
             url: '/initiative/add',
-            body: { name: 'Goblin' },
+            body: [{ name: 'Goblin' }],
         });
 
         expect(response.statusCode).toBe(400);
@@ -211,11 +211,11 @@ describe('post /initiative/add', () => {
         ).not.toHaveBeenCalled();
     });
 
-    it('400 when an item in the request body is missing name', async () => {
+    it('400 when the request body is missing name', async () => {
         const response = await app.inject({
             method: 'POST',
             url: '/initiative/add',
-            body: [{ quantity: 2 }],
+            body: { quantity: 2 },
         });
 
         expect(response.statusCode).toBe(400);

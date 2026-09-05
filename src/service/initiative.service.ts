@@ -20,7 +20,7 @@ type InitiativeRequest = {
     modifier?: number;
     merit?: boolean;
     dices?: number;
-}[];
+};
 
 export type InitiativeItemUpdate = {
     name?: string;
@@ -77,11 +77,12 @@ export function createInitiativeService(
 
                 await initiativeItemRepo.truncate(tx);
 
-                const items = initiativeRequest.flatMap((ir) =>
-                    Array.from({ length: ir.quantity ?? 1 }, () => ({
-                        combatant: ir.name,
-                        value: diceService.roll(ir),
-                    })),
+                const items = Array.from(
+                    { length: initiativeRequest.quantity ?? 1 },
+                    () => ({
+                        combatant: initiativeRequest.name,
+                        value: diceService.roll(initiativeRequest),
+                    }),
                 );
                 const sorted = sort(found.concat(items));
 

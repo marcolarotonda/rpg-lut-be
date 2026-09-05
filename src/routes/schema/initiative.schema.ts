@@ -40,10 +40,8 @@ const PatchInitiativeSchemaBody = Type.Object({
 });
 
 const InitiativeItemIdParamSchema = Type.Object({
-    id: Type.Number()
-})
-
-
+    id: Type.Number(),
+});
 
 export const patchInitiativeSchema = {
     schema: {
@@ -55,15 +53,13 @@ export const patchInitiativeSchema = {
     },
 };
 
-const PostInitiativeAddBodySchema = Type.Array(
-    Type.Object({
-        name: Type.String(),
-        modifier: Type.Optional(Type.Number()),
-        dices: Type.Optional(Type.Number({ minimum: 1 })),
-        quantity: Type.Optional(Type.Number({ minimum: 1 })),
-        merit: Type.Optional(Type.Boolean()),
-    }),
-);
+const PostInitiativeAddBodySchema = Type.Object({
+    name: Type.String(),
+    modifier: Type.Optional(Type.Number()),
+    dices: Type.Optional(Type.Number({ minimum: 1 })),
+    quantity: Type.Optional(Type.Number({ minimum: 1 })),
+    merit: Type.Optional(Type.Boolean()),
+});
 
 export const postInitiativeAddSchema = {
     schema: {

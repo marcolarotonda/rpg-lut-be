@@ -1,7 +1,7 @@
 import type { Db } from '@/db/db.js';
 import {
-    characteristics,
     characteristicValues,
+    characteristics,
     characters,
     classes,
     initiativeItem,
@@ -182,26 +182,41 @@ describe('calculate', () => {
 });
 
 describe('calculateFromRequest', () => {
-    it('rolls initiative for the requested combatants', async () => {
+    it('rolls initiative for the requested combatant', async () => {
         vi.spyOn(Math, 'random').mockReturnValue(0);
 
-        const result = await initiativeService.calculateFromRequest([
-            { name: 'Goblin', modifier: 3 },
-        ]);
+        const result = await initiativeService.calculateFromRequest({
+            name: 'Goblin',
+            modifier: 3,
+        });
+
+        expect(result).toEqual([{ combatant: 'Goblin', value: 3, order: 0 }]);
+    });
+
+    it('rolls quantity entries for the requested combatant', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+
+        const result = await initiativeService.calculateFromRequest({
+            name: 'Goblin',
+            modifier: 3,
+            quantity: 2,
+        });
 
         expect(result).toEqual([
             { combatant: 'Goblin', value: 3, order: 0 },
+            { combatant: 'Goblin', value: 3, order: 1 },
         ]);
     });
 
-    it('merges the new combatants with the previously stored initiative', async () => {
+    it('merges the new combatant with the previously stored initiative', async () => {
         await createActiveCharacter('Aragorn', 10);
         vi.spyOn(Math, 'random').mockReturnValue(0);
         await initiativeService.calculate();
 
-        const result = await initiativeService.calculateFromRequest([
-            { name: 'Goblin', modifier: 20 },
-        ]);
+        const result = await initiativeService.calculateFromRequest({
+            name: 'Goblin',
+            modifier: 20,
+        });
 
         expect(result).toEqual([
             { combatant: 'Goblin', value: 20, order: 0 },
@@ -212,9 +227,10 @@ describe('calculateFromRequest', () => {
     it('persists the merged initiative in the database', async () => {
         vi.spyOn(Math, 'random').mockReturnValue(0);
 
-        await initiativeService.calculateFromRequest([
-            { name: 'Goblin', modifier: 3 },
-        ]);
+        await initiativeService.calculateFromRequest({
+            name: 'Goblin',
+            modifier: 3,
+        });
 
         const stored = await db.select().from(initiativeItem);
         expect(stored).toEqual([
@@ -224,14 +240,6 @@ describe('calculateFromRequest', () => {
                 order: 0,
             }),
         ]);
-    });
-
-    it('returns an empty array and stores nothing when the request is empty and no initiative exists', async () => {
-        const result = await initiativeService.calculateFromRequest([]);
-
-        expect(result).toEqual([]);
-        const stored = await db.select().from(initiativeItem);
-        expect(stored).toEqual([]);
     });
 });
 
