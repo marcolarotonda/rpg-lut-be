@@ -39,6 +39,7 @@ const PostInitiativeAddBodySchema = Type.Array(
         modifier: Type.Optional(Type.Number()),
         dices: Type.Optional(Type.Number({ minimum: 1 })),
         quantity: Type.Optional(Type.Number({ minimum: 1 })),
+        merit: Type.Optional(Type.Boolean()),
     }),
 );
 
