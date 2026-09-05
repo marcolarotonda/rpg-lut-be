@@ -62,6 +62,50 @@ export function createCharactersRepo(db: Db) {
             }
             return character;
         },
+        findAllActive: async (): Promise<Character[]> => {
+            const activeCharacters = await db.query.characters.findMany({
+                with: {
+                    user: true,
+                    characteristicValues: {
+                        with: {
+                            characteristic: true,
+                        },
+                    },
+                    class: true,
+                    classAbilities: {
+                        with: {
+                            classAbility: true,
+                        },
+                    },
+                    race: {
+                        with: {
+                            abilities: true,
+                        },
+                    },
+                    items: true,
+                },
+                where: and(eq(characters.active, true)),
+            });
+            return activeCharacters.map((ch) => ({
+                id: ch.id,
+                name: ch.name,
+                armor: ch.armor,
+                maxHealth: ch.maxHealth,
+                actualHealth: ch.actualHealth,
+                maxMana: ch.maxMana,
+                actualMana: ch.actualMana,
+                gold: ch.gold,
+                exp: ch.exp,
+                characteristicValues: ch.characteristicValues.map((cv) => ({
+                    ...cv,
+                    characteristic: cv.characteristic,
+                })),
+                classAbilities: ch.classAbilities.map((ca) => ca.classAbility),
+                race: ch.race,
+                class: ch.class,
+                items: ch.items,
+            }));
+        },
         findActiveByUserId: async (userId: string): Promise<Character> => {
             const user = await db.query.users.findFirst({
                 where: eq(users.userId, userId),

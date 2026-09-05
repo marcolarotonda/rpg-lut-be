@@ -1,0 +1,36 @@
+import Type from 'typebox';
+
+import { MessageSchema } from './common.schema.js';
+
+const InitiativeSchema = Type.Array(
+    Type.Object({
+        combatant: Type.String(),
+        value: Type.Number(),
+    }),
+);
+export const postInitiativeSchema = {
+    schema: {
+        response: {
+            200: InitiativeSchema,
+            404: MessageSchema,
+        },
+    },
+};
+
+const PostInitiativeAddBodySchema = Type.Array(
+    Type.Object({
+        name: Type.String(),
+        modifier: Type.Optional(Type.Number()),
+        dices: Type.Optional(Type.Number({ minimum: 1 })),
+        quantity: Type.Optional(Type.Number({ minimum: 1 })),
+    }),
+);
+
+export const postInitiativeAddSchema = {
+    schema: {
+        body: PostInitiativeAddBodySchema,
+        response: {
+            200: InitiativeSchema,
+        },
+    },
+};

@@ -17,4 +17,5 @@ export default fp(async (app: FastifyInstance, services: Services) => {
         services.characterClassAbilitiesService,
     );
     app.decorate('classAbilitiesService', services.classAbilitiesService);
+    app.decorate('initiativeService', services.initiativeService);
 });
