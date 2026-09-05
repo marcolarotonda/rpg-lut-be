@@ -13,7 +13,7 @@ export function createInitiativeItemRepo(db: Db) {
             return await tx.query.initiativeItem.findMany();
         },
         truncate: async (tx: Db = db) => {
-            await tx.execute('truncate table initiative_item');
+            await tx.execute('truncate table initiative');
         },
     };
 }
