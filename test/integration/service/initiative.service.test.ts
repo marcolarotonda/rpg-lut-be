@@ -24,7 +24,7 @@ import {
 } from '@/service/initiative.service.js';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { randomUUID } from 'crypto';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import type { Pool } from 'pg';
 import {
     afterAll,
@@ -330,20 +330,54 @@ describe('update', () => {
         expect(updated!.value).toBe(42);
     });
 
-    it('updates the order of a stored initiative item', async () => {
+    it('resorts and renumbers every stored item when a value change moves its rank', async () => {
         await createActiveCharacter('Aragorn', 10);
+        await createActiveCharacter('Legolas', 8);
+        await createActiveCharacter('Gimli', 5);
         vi.spyOn(Math, 'random').mockReturnValue(0);
         await initiativeService.calculate();
 
-        const [stored] = await db.select().from(initiativeItem);
-
-        await initiativeService.update(stored!.id, { order: 3 });
-
-        const [updated] = await db
+        const [aragorn, legolas, gimli] = await db
             .select()
             .from(initiativeItem)
-            .where(eq(initiativeItem.id, stored!.id));
-        expect(updated!.order).toBe(3);
+            .orderBy(asc(initiativeItem.order));
+
+        await initiativeService.update(gimli!.id, { value: 20 });
+
+        const stored = await db
+            .select()
+            .from(initiativeItem)
+            .orderBy(asc(initiativeItem.order));
+        expect(stored).toEqual([
+            expect.objectContaining({ id: gimli!.id, value: 20, order: 0 }),
+            expect.objectContaining({ id: aragorn!.id, value: 10, order: 1 }),
+            expect.objectContaining({ id: legolas!.id, value: 8, order: 2 }),
+        ]);
+    });
+
+    it('renumbers every stored item consistently when moving one to a new position', async () => {
+        await createActiveCharacter('Aragorn', 10);
+        await createActiveCharacter('Legolas', 8);
+        await createActiveCharacter('Gimli', 5);
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        await initiativeService.calculate();
+
+        const [aragorn, legolas, gimli] = await db
+            .select()
+            .from(initiativeItem)
+            .orderBy(asc(initiativeItem.order));
+
+        await initiativeService.update(gimli!.id, { order: 0 });
+
+        const stored = await db
+            .select()
+            .from(initiativeItem)
+            .orderBy(asc(initiativeItem.order));
+        expect(stored).toEqual([
+            expect.objectContaining({ id: gimli!.id, order: 0 }),
+            expect.objectContaining({ id: aragorn!.id, order: 1 }),
+            expect.objectContaining({ id: legolas!.id, order: 2 }),
+        ]);
     });
 
     it('updates the name of a stored initiative item', async () => {

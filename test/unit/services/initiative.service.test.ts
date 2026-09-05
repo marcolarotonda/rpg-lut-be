@@ -46,6 +46,7 @@ beforeEach(() => {
         insert: vi.fn(),
         findAll: vi.fn().mockResolvedValue([]),
         truncate: vi.fn(),
+        update: vi.fn(),
     } as unknown as InitiativeItemRepo;
     charactersRepo = {
         findAllActive: vi.fn(),
@@ -169,6 +170,139 @@ describe('calculate', () => {
         expect(result).toEqual([
             { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
         ]);
+    });
+});
+
+describe('update', () => {
+    it('updates name directly without starting a transaction', async () => {
+        await initiativeService.update(1, { name: 'Renamed' });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(1, {
+            name: 'Renamed',
+        });
+        expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('renumbers every item when moving one to a new position', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+            { id: 3, combatant: 'Gimli', value: 5, order: 2 },
+        ]);
+
+        await initiativeService.update(3, { order: 0 });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            3,
+            { order: 0 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            1,
+            { order: 1 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            2,
+            { order: 2 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not touch items whose position is unchanged', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+        ]);
+
+        await initiativeService.update(2, { order: 1 });
+
+        expect(initiativeItemRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('clamps an out-of-range target order to the last valid position', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+        ]);
+
+        await initiativeService.update(1, { order: 99 });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            1,
+            { order: 1 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            2,
+            { order: 0 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('does nothing when the item to move is not found', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+        ]);
+
+        await initiativeService.update(999, { order: 0 });
+
+        expect(initiativeItemRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('resorts every item by value when the updated value changes its rank', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+            { id: 3, combatant: 'Gimli', value: 5, order: 2 },
+        ]);
+
+        await initiativeService.update(3, { value: 20 });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            3,
+            { value: 20, order: 0 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            1,
+            { order: 1 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            2,
+            { order: 2 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledTimes(3);
+    });
+
+    it('always persists the new value on the target item even when its rank is unchanged', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+        ]);
+
+        await initiativeService.update(1, { value: 11 });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            1,
+            { value: 11 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing when the item to update the value of is not found', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+        ]);
+
+        await initiativeService.update(999, { value: 1 });
+
+        expect(initiativeItemRepo.update).not.toHaveBeenCalled();
     });
 });
 

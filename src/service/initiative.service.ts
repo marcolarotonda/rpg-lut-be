@@ -35,11 +35,107 @@ export function createInitiativeService(
     charactersRepo: CharactersRepo,
     diceService: DiceService,
 ) {
+    async function persistReorder(
+        tx: Db,
+        reordered: InitiativeItem[],
+        targetId: number,
+        itemUpdate: InitiativeItemUpdate,
+    ) {
+        const targetFields: InitiativeItemUpdate = {
+            ...(itemUpdate.name !== undefined ? { name: itemUpdate.name } : {}),
+            ...(itemUpdate.value !== undefined
+                ? { value: itemUpdate.value }
+                : {}),
+        };
+
+        await Promise.all(
+            reordered.map((item, order) => {
+                const isTarget = item.id === targetId;
+                const fields = isTarget ? targetFields : {};
+                const orderChanged = item.order !== order;
+                if (!orderChanged && Object.keys(fields).length === 0) {
+                    return Promise.resolve();
+                }
+                return initiativeItemRepo.update(
+                    item.id,
+                    {
+                        ...fields,
+                        ...(orderChanged ? { order } : {}),
+                    },
+                    tx,
+                );
+            }),
+        );
+    }
+
     return {
         update: async (
             initiativeItemId: number,
             itemUpdate: InitiativeItemUpdate,
         ): Promise<void> => {
+            if (itemUpdate.order !== undefined) {
+                const targetOrder = itemUpdate.order;
+
+                await db.transaction(async (tx) => {
+                    const items = (await initiativeItemRepo.findAll(tx)).sort(
+                        (a, b) => a.order - b.order,
+                    );
+                    const currentIndex = items.findIndex(
+                        (item) => item.id === initiativeItemId,
+                    );
+                    if (currentIndex === -1) {
+                        return;
+                    }
+
+                    const [moved] = items.splice(currentIndex, 1);
+                    const clampedTarget = Math.min(
+                        Math.max(targetOrder, 0),
+                        items.length,
+                    );
+                    items.splice(clampedTarget, 0, moved!);
+
+                    await persistReorder(
+                        tx,
+                        items,
+                        initiativeItemId,
+                        itemUpdate,
+                    );
+                });
+                return;
+            }
+
+            if (itemUpdate.value !== undefined) {
+                const newValue = itemUpdate.value;
+
+                await db.transaction(async (tx) => {
+                    const items = (await initiativeItemRepo.findAll(tx)).sort(
+                        (a, b) => a.order - b.order,
+                    );
+                    const targetIndex = items.findIndex(
+                        (item) => item.id === initiativeItemId,
+                    );
+                    if (targetIndex === -1) {
+                        return;
+                    }
+
+                    items[targetIndex] = {
+                        ...items[targetIndex]!,
+                        value: newValue,
+                    };
+                    const resorted = [...items].sort(
+                        (a, b) => b.value - a.value,
+                    );
+
+                    await persistReorder(
+                        tx,
+                        resorted,
+                        initiativeItemId,
+                        itemUpdate,
+                    );
+                });
+                return;
+            }
+
             await initiativeItemRepo.update(initiativeItemId, itemUpdate);
         },
         delete: async (): Promise<void> => {
