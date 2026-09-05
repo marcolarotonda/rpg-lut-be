@@ -27,8 +27,8 @@ beforeEach(() => {
 describe('post /initiative', () => {
     it('200 returns the calculated initiative order', async () => {
         const initiative = [
-            { combatant: 'Aragorn', value: 9 },
-            { combatant: 'Legolas', value: 4 },
+            { combatant: 'Aragorn', value: 9, order: 0 },
+            { combatant: 'Legolas', value: 4, order: 1 },
         ];
         mockInitiativeService.calculate.mockResolvedValue(initiative);
 
@@ -64,8 +64,8 @@ describe('post /initiative/add', () => {
     it('200 returns the initiative computed from the request body', async () => {
         const body = [{ name: 'Goblin', quantity: 2 }];
         const initiative = [
-            { combatant: 'Goblin', value: 6 },
-            { combatant: 'Goblin', value: 3 },
+            { combatant: 'Goblin', value: 6, order: 0 },
+            { combatant: 'Goblin', value: 3, order: 1 },
         ];
         mockInitiativeService.calculateFromRequest.mockReturnValue(initiative);
 

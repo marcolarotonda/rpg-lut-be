@@ -1,4 +1,5 @@
 TRUNCATE TABLE
+  public.initiative,
   public.users,
   public.races,
   public.race_modifiers,

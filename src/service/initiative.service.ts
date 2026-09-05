@@ -1,13 +1,18 @@
+import type { Db } from '@/db/db.js';
 import type { CharacteristicValues } from '@/db/index.js';
 import { CharacteristicValueNotFoundError } from '@/errors/characteristic-values.errors.js';
 import type { CharactersRepo } from '@/repository/characters.repo.js';
+import type { InitiativeItemRepo } from '@/repository/initiative-item.repo.js';
 
 import type { DiceService, RollOptions } from './dice.service.js';
 
-type InitiativeItem = {
+type InitiativeItemUnordered = {
     combatant: string;
     value: number;
 };
+type InitiativeItem = {
+    order: number;
+} & InitiativeItemUnordered;
 
 type InitiativeRequest = {
     name: string;
@@ -18,26 +23,54 @@ type InitiativeRequest = {
 }[];
 
 export function createInitiativeService(
+    db: Db,
+    initiativeItemRepo: InitiativeItemRepo,
     charactersRepo: CharactersRepo,
     diceService: DiceService,
 ) {
     return {
         calculate: async (): Promise<InitiativeItem[]> => {
-            const characters = await charactersRepo.findAllActive();
-            return characters.map((ch) => ({
-                combatant: ch.name,
-                value: getValue(ch.characteristicValues, diceService.roll),
-            }));
+            return await db.transaction(async (tx) => {
+                await initiativeItemRepo.truncate(tx);
+
+                const characters = await charactersRepo.findAllActive();
+                const items = characters.map((ch) => ({
+                    combatant: ch.name,
+                    value: getValue(ch.characteristicValues, diceService.roll),
+                }));
+
+                const sorted = sort(items);
+
+                await initiativeItemRepo.insert(sorted, tx);
+
+                return sorted;
+            });
         },
-        calculateFromRequest: (
+        calculateFromRequest: async (
             initiativeRequest: InitiativeRequest,
-        ): InitiativeItem[] => {
-            return initiativeRequest.flatMap((ir) =>
-                Array.from({ length: ir.quantity ?? 1 }, () => ({
-                    combatant: ir.name,
-                    value: diceService.roll(ir),
-                })),
-            );
+        ): Promise<InitiativeItem[]> => {
+            return await db.transaction(async (tx) => {
+                const found = await initiativeItemRepo.findAll(tx).then((all) =>
+                    all.map((item) => ({
+                        combatant: item.combatant,
+                        value: item.value,
+                    })),
+                );
+
+                await initiativeItemRepo.truncate(tx);
+
+                const items = initiativeRequest.flatMap((ir) =>
+                    Array.from({ length: ir.quantity ?? 1 }, () => ({
+                        combatant: ir.name,
+                        value: diceService.roll(ir),
+                    })),
+                );
+                const sorted = sort(found.concat(items));
+
+                await initiativeItemRepo.insert(sorted, tx);
+
+                return sorted;
+            });
         },
     };
 }
@@ -53,6 +86,12 @@ function getValue(
         throw new CharacteristicValueNotFoundError('Coraggio', 1);
     }
     return roll(courage);
+}
+
+function sort(items: InitiativeItemUnordered[]) {
+    return items
+        .sort((x, y) => y.value - x.value)
+        .map((item, index) => ({ ...item, order: index }));
 }
 
 export type InitiativeService = ReturnType<typeof createInitiativeService>;

@@ -143,3 +143,11 @@ CREATE TABLE public.character_class_abilities (
 	CONSTRAINT character_class_abilities_characters_fk FOREIGN KEY (character_id) REFERENCES public."characters"(id) ON DELETE CASCADE,
 	CONSTRAINT character_class_abilities_class_abilities_fk FOREIGN KEY (class_ability_id) REFERENCES public.class_abilities(id)
 );
+
+CREATE TABLE public.initiative (
+	id int4 GENERATED ALWAYS AS IDENTITY NOT NULL,
+	combatant varchar(64) NOT NULL,
+	value int4 NOT NULL,
+	"order" int4 NOT NULL,
+	CONSTRAINT initiative_pk PRIMARY KEY (id)
+);

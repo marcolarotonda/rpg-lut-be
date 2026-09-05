@@ -15,3 +15,5 @@ export * from './schema/characteristic-values.js';
 export * from './schema/character-class-abilities.js';
 
 export * from './schema/items.js';
+
+export * from './schema/initiative-item.js';

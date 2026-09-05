@@ -6,6 +6,7 @@ const InitiativeSchema = Type.Array(
     Type.Object({
         combatant: Type.String(),
         value: Type.Number(),
+        order: Type.Number(),
     }),
 );
 export const postInitiativeSchema = {

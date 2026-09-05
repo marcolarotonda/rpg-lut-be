@@ -20,7 +20,7 @@ const initiativeRoutes = async (app: FastifyInstance) => {
         async (req, res) => {
             const add = req.body;
             const initiative =
-                typedApp.initiativeService.calculateFromRequest(add);
+                await typedApp.initiativeService.calculateFromRequest(add);
             res.status(200).send(initiative);
         },
     );
