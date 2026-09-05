@@ -12,6 +12,7 @@ const mockInitiativeService = {
     calculate: vi.fn(),
     calculateFromRequest: vi.fn(),
     delete: vi.fn(),
+    update: vi.fn(),
 };
 
 beforeAll(async () => {
@@ -105,6 +106,73 @@ describe('delete /initiative', () => {
         expect(response.statusCode).toBe(204);
         expect(response.body).toBe('');
         expect(mockInitiativeService.delete).toHaveBeenCalledOnce();
+    });
+});
+
+describe('patch /initiative/:id', () => {
+    it('204 updates the value of an initiative item', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/initiative/1',
+            body: { value: 8 },
+        });
+
+        expect(response.statusCode).toBe(204);
+        expect(mockInitiativeService.update).toHaveBeenCalledWith(1, {
+            value: 8,
+        });
+    });
+
+    it('204 updates the order of an initiative item', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/initiative/1',
+            body: { order: 2 },
+        });
+
+        expect(response.statusCode).toBe(204);
+        expect(mockInitiativeService.update).toHaveBeenCalledWith(1, {
+            order: 2,
+        });
+    });
+
+    it('204 updates the name of an initiative item', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/initiative/1',
+            body: { name: 'Goblin' },
+        });
+
+        expect(response.statusCode).toBe(204);
+        expect(mockInitiativeService.update).toHaveBeenCalledWith(1, {
+            name: 'Goblin',
+        });
+    });
+
+    it('400 when both value and order are provided', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/initiative/1',
+            body: { value: 8, order: 2 },
+        });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.json()).toEqual({
+            message:
+                'Ambiguous update: specify either value or order, not both',
+        });
+        expect(mockInitiativeService.update).not.toHaveBeenCalled();
+    });
+
+    it('400 when the id param is not a number', async () => {
+        const response = await app.inject({
+            method: 'PATCH',
+            url: '/initiative/abc',
+            body: { value: 8 },
+        });
+
+        expect(response.statusCode).toBe(400);
+        expect(mockInitiativeService.update).not.toHaveBeenCalled();
     });
 });
 

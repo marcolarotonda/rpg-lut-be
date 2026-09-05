@@ -22,6 +22,12 @@ type InitiativeRequest = {
     dices?: number;
 }[];
 
+export type InitiativeItemUpdate = {
+    name?: string;
+    value?: number;
+    order?: number;
+};
+
 export function createInitiativeService(
     db: Db,
     initiativeItemRepo: InitiativeItemRepo,
@@ -29,6 +35,12 @@ export function createInitiativeService(
     diceService: DiceService,
 ) {
     return {
+        update: async (
+            initiativeItemId: number,
+            itemUpdate: InitiativeItemUpdate,
+        ): Promise<void> => {
+            await initiativeItemRepo.update(initiativeItemId, itemUpdate);
+        },
         delete: async (): Promise<void> => {
             return await initiativeItemRepo.truncate();
         },

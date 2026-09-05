@@ -1,9 +1,11 @@
+import { AppError } from '@/errors/app.errors.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
 
 import {
     deleteInitiativeSchema,
     getInitiativeSchema,
+    patchInitiativeSchema,
     postInitiativeAddSchema,
     postInitiativeSchema,
 } from './schema/initiative.schema.js';
@@ -26,6 +28,30 @@ const initiativeRoutes = async (app: FastifyInstance) => {
         deleteInitiativeSchema,
         async (_req, res) => {
             await typedApp.initiativeService.delete();
+            res.status(204).send(null);
+        },
+    );
+
+    typedApp.patch(
+        '/initiative/:id',
+        {
+            ...patchInitiativeSchema,
+            preHandler: async (req) => {
+                const hasBothValueAndOrder = ['value', 'order'].every(
+                    (field) => field in req.body,
+                );
+                if (hasBothValueAndOrder) {
+                    throw new AppError(
+                        'Ambiguous update: specify either value or order, not both',
+                        400,
+                    );
+                }
+            },
+        },
+        async (req, res) => {
+            const { id } = req.params;
+            const update = req.body;
+            await typedApp.initiativeService.update(id, update);
             res.status(204).send(null);
         },
     );

@@ -33,6 +33,28 @@ export const deleteInitiativeSchema = {
     },
 };
 
+const PatchInitiativeSchemaBody = Type.Object({
+    name: Type.Optional(Type.String()),
+    value: Type.Optional(Type.Number()),
+    order: Type.Optional(Type.Number()),
+});
+
+const InitiativeItemIdParamSchema = Type.Object({
+    id: Type.Number()
+})
+
+
+
+export const patchInitiativeSchema = {
+    schema: {
+        params: InitiativeItemIdParamSchema,
+        body: PatchInitiativeSchemaBody,
+        response: {
+            204: Type.Null(),
+        },
+    },
+};
+
 const PostInitiativeAddBodySchema = Type.Array(
     Type.Object({
         name: Type.String(),
