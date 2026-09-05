@@ -140,8 +140,16 @@ describe('calculate', () => {
         const result = await initiativeService.calculate();
 
         expect(result).toEqual([
-            { combatant: 'Aragorn', value: 10, order: 0 },
-            { combatant: 'Legolas', value: 5, order: 1 },
+            expect.objectContaining({
+                combatant: 'Aragorn',
+                value: 10,
+                order: 0,
+            }),
+            expect.objectContaining({
+                combatant: 'Legolas',
+                value: 5,
+                order: 1,
+            }),
         ]);
     });
 
@@ -190,7 +198,13 @@ describe('calculateFromRequest', () => {
             modifier: 3,
         });
 
-        expect(result).toEqual([{ combatant: 'Goblin', value: 3, order: 0 }]);
+        expect(result).toEqual([
+            expect.objectContaining({
+                combatant: 'Goblin',
+                value: 3,
+                order: 0,
+            }),
+        ]);
     });
 
     it('rolls quantity entries for the requested combatant', async () => {
@@ -203,8 +217,16 @@ describe('calculateFromRequest', () => {
         });
 
         expect(result).toEqual([
-            { combatant: 'Goblin', value: 3, order: 0 },
-            { combatant: 'Goblin', value: 3, order: 1 },
+            expect.objectContaining({
+                combatant: 'Goblin',
+                value: 3,
+                order: 0,
+            }),
+            expect.objectContaining({
+                combatant: 'Goblin',
+                value: 3,
+                order: 1,
+            }),
         ]);
     });
 
@@ -219,8 +241,16 @@ describe('calculateFromRequest', () => {
         });
 
         expect(result).toEqual([
-            { combatant: 'Goblin', value: 20, order: 0 },
-            { combatant: 'Aragorn', value: 10, order: 1 },
+            expect.objectContaining({
+                combatant: 'Goblin',
+                value: 20,
+                order: 0,
+            }),
+            expect.objectContaining({
+                combatant: 'Aragorn',
+                value: 10,
+                order: 1,
+            }),
         ]);
     });
 

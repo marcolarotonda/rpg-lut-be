@@ -114,10 +114,15 @@ describe('calculate', () => {
             buildCharacter('Aragorn', [{ name: 'Coraggio', modifier: 2 }]),
         ]);
         vi.mocked(diceService.roll).mockReturnValue(7);
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
+        ]);
 
         const result = await initiativeService.calculate();
 
-        expect(result).toEqual([{ combatant: 'Aragorn', value: 7, order: 0 }]);
+        expect(result).toEqual([
+            { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
+        ]);
         expect(diceService.roll).toHaveBeenCalledWith(
             expect.objectContaining({ characteristic: { name: 'Coraggio' } }),
         );
@@ -131,41 +136,69 @@ describe('calculate', () => {
         vi.mocked(diceService.roll)
             .mockReturnValueOnce(3)
             .mockReturnValueOnce(9);
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 2, combatant: 'Fast', value: 9, order: 0 },
+            { id: 1, combatant: 'Slow', value: 3, order: 1 },
+        ]);
 
         const result = await initiativeService.calculate();
 
         expect(result).toEqual([
-            { combatant: 'Fast', value: 9, order: 0 },
-            { combatant: 'Slow', value: 3, order: 1 },
+            { id: 2, combatant: 'Fast', value: 9, order: 0 },
+            { id: 1, combatant: 'Slow', value: 3, order: 1 },
         ]);
     });
 
-    it('truncates and inserts within the same transaction', async () => {
+    it('truncates, inserts and re-reads the stored items within the same transaction', async () => {
         vi.mocked(charactersRepo.findAllActive).mockResolvedValue([
             buildCharacter('Aragorn', [{ name: 'Coraggio' }]),
         ]);
         vi.mocked(diceService.roll).mockReturnValue(7);
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
+        ]);
 
         const result = await initiativeService.calculate();
 
         expect(initiativeItemRepo.truncate).toHaveBeenCalledWith(tx);
-        expect(initiativeItemRepo.insert).toHaveBeenCalledWith(result, tx);
+        expect(initiativeItemRepo.insert).toHaveBeenCalledWith(
+            [{ combatant: 'Aragorn', value: 7, order: 0 }],
+            tx,
+        );
+        expect(initiativeItemRepo.findAll).toHaveBeenCalledWith(tx);
+        expect(result).toEqual([
+            { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
+        ]);
     });
 });
 
 describe('calculateFromRequest', () => {
     it('generates a single entry when quantity is omitted', async () => {
         vi.mocked(diceService.roll).mockReturnValue(5);
+        vi.mocked(initiativeItemRepo.findAll)
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Goblin', value: 5, order: 0 },
+            ]);
 
         const result = await initiativeService.calculateFromRequest({
             name: 'Goblin',
         });
 
-        expect(result).toEqual([{ combatant: 'Goblin', value: 5, order: 0 }]);
+        expect(result).toEqual([
+            { id: 1, combatant: 'Goblin', value: 5, order: 0 },
+        ]);
     });
 
     it('generates quantity entries for the request item', async () => {
         vi.mocked(diceService.roll).mockReturnValue(4);
+        vi.mocked(initiativeItemRepo.findAll)
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Goblin', value: 4, order: 0 },
+                { id: 2, combatant: 'Goblin', value: 4, order: 1 },
+                { id: 3, combatant: 'Goblin', value: 4, order: 2 },
+            ]);
 
         const result = await initiativeService.calculateFromRequest({
             name: 'Goblin',
@@ -173,17 +206,22 @@ describe('calculateFromRequest', () => {
         });
 
         expect(result).toEqual([
-            { combatant: 'Goblin', value: 4, order: 0 },
-            { combatant: 'Goblin', value: 4, order: 1 },
-            { combatant: 'Goblin', value: 4, order: 2 },
+            { id: 1, combatant: 'Goblin', value: 4, order: 0 },
+            { id: 2, combatant: 'Goblin', value: 4, order: 1 },
+            { id: 3, combatant: 'Goblin', value: 4, order: 2 },
         ]);
         expect(diceService.roll).toHaveBeenCalledTimes(3);
     });
 
     it('merges newly rolled entries with the previously stored initiative', async () => {
-        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
-            { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
-        ]);
+        vi.mocked(initiativeItemRepo.findAll)
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
+            ])
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
+                { id: 2, combatant: 'Goblin', value: 5, order: 1 },
+            ]);
         vi.mocked(diceService.roll).mockReturnValue(5);
 
         const result = await initiativeService.calculateFromRequest({
@@ -191,8 +229,8 @@ describe('calculateFromRequest', () => {
         });
 
         expect(result).toEqual([
-            { combatant: 'Aragorn', value: 8, order: 0 },
-            { combatant: 'Goblin', value: 5, order: 1 },
+            { id: 1, combatant: 'Aragorn', value: 8, order: 0 },
+            { id: 2, combatant: 'Goblin', value: 5, order: 1 },
         ]);
     });
 
@@ -211,8 +249,13 @@ describe('calculateFromRequest', () => {
         );
     });
 
-    it('reads, truncates and inserts within the same transaction', async () => {
+    it('reads, truncates, inserts and re-reads within the same transaction', async () => {
         vi.mocked(diceService.roll).mockReturnValue(5);
+        vi.mocked(initiativeItemRepo.findAll)
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Goblin', value: 5, order: 0 },
+            ]);
 
         const result = await initiativeService.calculateFromRequest({
             name: 'Goblin',
@@ -220,6 +263,13 @@ describe('calculateFromRequest', () => {
 
         expect(initiativeItemRepo.findAll).toHaveBeenCalledWith(tx);
         expect(initiativeItemRepo.truncate).toHaveBeenCalledWith(tx);
-        expect(initiativeItemRepo.insert).toHaveBeenCalledWith(result, tx);
+        expect(initiativeItemRepo.insert).toHaveBeenCalledWith(
+            [{ combatant: 'Goblin', value: 5, order: 0 }],
+            tx,
+        );
+        expect(initiativeItemRepo.findAll).toHaveBeenCalledTimes(2);
+        expect(result).toEqual([
+            { id: 1, combatant: 'Goblin', value: 5, order: 0 },
+        ]);
     });
 });

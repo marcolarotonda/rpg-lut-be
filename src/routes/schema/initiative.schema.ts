@@ -4,6 +4,7 @@ import { MessageSchema } from './common.schema.js';
 
 const InitiativeSchema = Type.Array(
     Type.Object({
+        id: Type.Number(),
         combatant: Type.String(),
         value: Type.Number(),
         order: Type.Number(),

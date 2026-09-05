@@ -11,6 +11,7 @@ type InitiativeItemUnordered = {
     value: number;
 };
 type InitiativeItem = {
+    id: number;
     order: number;
 } & InitiativeItemUnordered;
 
@@ -61,7 +62,7 @@ export function createInitiativeService(
 
                 await initiativeItemRepo.insert(sorted, tx);
 
-                return sorted;
+                return await initiativeItemRepo.findAll(tx);
             });
         },
         calculateFromRequest: async (
@@ -88,7 +89,7 @@ export function createInitiativeService(
 
                 await initiativeItemRepo.insert(sorted, tx);
 
-                return sorted;
+                return await initiativeItemRepo.findAll(tx);
             });
         },
     };
