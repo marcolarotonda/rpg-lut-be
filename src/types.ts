@@ -4,6 +4,7 @@ import type { CharacteristicValuesService } from './service/characteristic-value
 import type { CharactersService } from './service/characters.service.js';
 import type { ClassAbilitiesService } from './service/class-abilities.service.js';
 import type { ClassesService } from './service/classes.service.js';
+import type { InitiativeEventsService } from './service/initiative-events.service.js';
 import type { InitiativeService } from './service/initiative.service.js';
 import type { ItemsService } from './service/items.service.js';
 import type { RacesService } from './service/races.service.js';
@@ -40,4 +41,5 @@ export type Services = {
     characterClassAbilitiesService: CharacterClassAbilitiesService;
     classAbilitiesService: ClassAbilitiesService;
     initiativeService: InitiativeService;
+    initiativeEventsService: InitiativeEventsService;
 };

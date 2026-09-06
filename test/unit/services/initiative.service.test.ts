@@ -4,6 +4,7 @@ import { CharacteristicValueNotFoundError } from '@/errors/characteristic-values
 import type { CharactersRepo } from '@/repository/characters.repo.js';
 import type { InitiativeItemRepo } from '@/repository/initiative-item.repo.js';
 import type { DiceService } from '@/service/dice.service.js';
+import type { InitiativeEventsService } from '@/service/initiative-events.service.js';
 import {
     type InitiativeService,
     createInitiativeService,
@@ -15,6 +16,7 @@ let db: Db;
 let initiativeItemRepo: InitiativeItemRepo;
 let charactersRepo: CharactersRepo;
 let diceService: DiceService;
+let initiativeEventsService: InitiativeEventsService;
 
 const tx = { name: 'tx' } as unknown as Db;
 
@@ -54,11 +56,16 @@ beforeEach(() => {
     diceService = {
         roll: vi.fn(),
     } as unknown as DiceService;
+    initiativeEventsService = {
+        emitChange: vi.fn(),
+        onChange: vi.fn(),
+    } as unknown as InitiativeEventsService;
     initiativeService = createInitiativeService(
         db,
         initiativeItemRepo,
         charactersRepo,
         diceService,
+        initiativeEventsService,
     );
 });
 
@@ -72,6 +79,12 @@ describe('delete', () => {
 
         expect(initiativeItemRepo.truncate).toHaveBeenCalledOnce();
         expect(initiativeItemRepo.truncate).toHaveBeenCalledWith();
+    });
+
+    it('notifies subscribers that the initiative changed', async () => {
+        await initiativeService.delete();
+
+        expect(initiativeEventsService.emitChange).toHaveBeenCalledOnce();
     });
 });
 
@@ -96,6 +109,14 @@ describe('retrieve', () => {
         const result = await initiativeService.retrieve();
 
         expect(result).toEqual([]);
+    });
+
+    it('does not notify subscribers, since nothing changed', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([]);
+
+        await initiativeService.retrieve();
+
+        expect(initiativeEventsService.emitChange).not.toHaveBeenCalled();
     });
 });
 
@@ -171,6 +192,20 @@ describe('calculate', () => {
             { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
         ]);
     });
+
+    it('notifies subscribers that the initiative changed', async () => {
+        vi.mocked(charactersRepo.findAllActive).mockResolvedValue([
+            buildCharacter('Aragorn', [{ name: 'Coraggio' }]),
+        ]);
+        vi.mocked(diceService.roll).mockReturnValue(7);
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 7, order: 0 },
+        ]);
+
+        await initiativeService.calculate();
+
+        expect(initiativeEventsService.emitChange).toHaveBeenCalledOnce();
+    });
 });
 
 describe('update', () => {
@@ -181,6 +216,12 @@ describe('update', () => {
             name: 'Renamed',
         });
         expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('notifies subscribers that the initiative changed', async () => {
+        await initiativeService.update(1, { name: 'Renamed' });
+
+        expect(initiativeEventsService.emitChange).toHaveBeenCalledOnce();
     });
 
     it('renumbers every item when moving one to a new position', async () => {
@@ -250,6 +291,26 @@ describe('update', () => {
         await initiativeService.update(999, { order: 0 });
 
         expect(initiativeItemRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('also renames the target item while moving it to a new position', async () => {
+        vi.mocked(initiativeItemRepo.findAll).mockResolvedValue([
+            { id: 1, combatant: 'Aragorn', value: 10, order: 0 },
+            { id: 2, combatant: 'Legolas', value: 8, order: 1 },
+        ]);
+
+        await initiativeService.update(2, { order: 0, name: 'Renamed' });
+
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            2,
+            { name: 'Renamed', order: 0 },
+            tx,
+        );
+        expect(initiativeItemRepo.update).toHaveBeenCalledWith(
+            1,
+            { order: 1 },
+            tx,
+        );
     });
 
     it('resorts every item by value when the updated value changes its rank', async () => {
@@ -405,5 +466,18 @@ describe('calculateFromRequest', () => {
         expect(result).toEqual([
             { id: 1, combatant: 'Goblin', value: 5, order: 0 },
         ]);
+    });
+
+    it('notifies subscribers that the initiative changed', async () => {
+        vi.mocked(diceService.roll).mockReturnValue(5);
+        vi.mocked(initiativeItemRepo.findAll)
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([
+                { id: 1, combatant: 'Goblin', value: 5, order: 0 },
+            ]);
+
+        await initiativeService.calculateFromRequest({ name: 'Goblin' });
+
+        expect(initiativeEventsService.emitChange).toHaveBeenCalledOnce();
     });
 });

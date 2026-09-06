@@ -1,6 +1,8 @@
 import { AppError } from '@/errors/app.errors.js';
+import type { InitiativeService } from '@/service/initiative.service.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
+import type { OutgoingHttpHeaders } from 'node:http';
 
 import {
     deleteInitiativeSchema,
@@ -9,6 +11,9 @@ import {
     postInitiativeAddSchema,
     postInitiativeSchema,
 } from './schema/initiative.schema.js';
+
+type InitiativeSnapshot = Awaited<ReturnType<InitiativeService['retrieve']>>;
+type StreamClient = (items: InitiativeSnapshot) => void;
 
 const initiativeRoutes = async (app: FastifyInstance) => {
     const typedApp = app.withTypeProvider<TypeBoxTypeProvider>();
@@ -64,6 +69,66 @@ const initiativeRoutes = async (app: FastifyInstance) => {
             const initiative =
                 await typedApp.initiativeService.calculateFromRequest(add);
             res.status(200).send(initiative);
+        },
+    );
+
+    const streamClients = new Set<StreamClient>();
+
+    typedApp.initiativeEventsService.onChange(async () => {
+        if (streamClients.size === 0) {
+            return;
+        }
+        try {
+            const items = await typedApp.initiativeService.retrieve();
+            for (const send of streamClients) {
+                send(items);
+            }
+        } catch (err) {
+            app.log.error(err);
+        }
+    });
+
+    typedApp.get(
+        '/initiative/stream',
+        { schema: { hide: true } },
+        async (req, reply) => {
+            const initial = await typedApp.initiativeService.retrieve();
+
+            reply.hijack();
+            const headers = {
+                ...reply.getHeaders(),
+                'Content-Type': 'text/event-stream',
+                'Cache-Control': 'no-store',
+                Connection: 'keep-alive',
+                'X-Accel-Buffering': 'no',
+            } as OutgoingHttpHeaders;
+            reply.raw.writeHead(200, headers);
+
+            const send: StreamClient = (items) => {
+                // guards a client-disconnect race that can't be reproduced deterministically in tests
+                /* v8 ignore next 3 */
+                if (reply.raw.writableEnded || reply.raw.destroyed) {
+                    return;
+                }
+                reply.raw.write(`data: ${JSON.stringify(items)}\n\n`);
+            };
+
+            send(initial);
+            streamClients.add(send);
+
+            const heartbeat = setInterval(() => {
+                // guards a client-disconnect race that can't be reproduced deterministically in tests
+                /* v8 ignore next 3 */
+                if (reply.raw.writableEnded || reply.raw.destroyed) {
+                    return;
+                }
+                reply.raw.write(': heartbeat\n\n');
+            }, 20000);
+
+            req.raw.on('close', () => {
+                clearInterval(heartbeat);
+                streamClients.delete(send);
+            });
         },
     );
 };

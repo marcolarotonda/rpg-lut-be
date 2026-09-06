@@ -5,6 +5,7 @@ import type { CharactersRepo } from '@/repository/characters.repo.js';
 import type { InitiativeItemRepo } from '@/repository/initiative-item.repo.js';
 
 import type { DiceService, RollOptions } from './dice.service.js';
+import type { InitiativeEventsService } from './initiative-events.service.js';
 
 type InitiativeItemUnordered = {
     combatant: string;
@@ -34,6 +35,7 @@ export function createInitiativeService(
     initiativeItemRepo: InitiativeItemRepo,
     charactersRepo: CharactersRepo,
     diceService: DiceService,
+    initiativeEventsService: InitiativeEventsService,
 ) {
     async function loadSortedByOrder(tx: Db, initiativeItemId: number) {
         const items = (await initiativeItemRepo.findAll(tx)).sort(
@@ -109,6 +111,7 @@ export function createInitiativeService(
                         itemUpdate,
                     );
                 });
+                initiativeEventsService.emitChange();
                 return;
             }
 
@@ -139,19 +142,22 @@ export function createInitiativeService(
                         itemUpdate,
                     );
                 });
+                initiativeEventsService.emitChange();
                 return;
             }
 
             await initiativeItemRepo.update(initiativeItemId, itemUpdate);
+            initiativeEventsService.emitChange();
         },
         delete: async (): Promise<void> => {
-            return await initiativeItemRepo.truncate();
+            await initiativeItemRepo.truncate();
+            initiativeEventsService.emitChange();
         },
         retrieve: async (): Promise<InitiativeItem[]> => {
             return await initiativeItemRepo.findAll();
         },
         calculate: async (): Promise<InitiativeItem[]> => {
-            return await db.transaction(async (tx) => {
+            const result = await db.transaction(async (tx) => {
                 await initiativeItemRepo.truncate(tx);
 
                 const characters = await charactersRepo.findAllActive();
@@ -166,11 +172,13 @@ export function createInitiativeService(
 
                 return await initiativeItemRepo.findAll(tx);
             });
+            initiativeEventsService.emitChange();
+            return result;
         },
         calculateFromRequest: async (
             initiativeRequest: InitiativeRequest,
         ): Promise<InitiativeItem[]> => {
-            return await db.transaction(async (tx) => {
+            const result = await db.transaction(async (tx) => {
                 const found = await initiativeItemRepo.findAll(tx).then((all) =>
                     all.map((item) => ({
                         combatant: item.combatant,
@@ -193,6 +201,8 @@ export function createInitiativeService(
 
                 return await initiativeItemRepo.findAll(tx);
             });
+            initiativeEventsService.emitChange();
+            return result;
         },
     };
 }

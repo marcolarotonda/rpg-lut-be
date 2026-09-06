@@ -18,6 +18,7 @@ import {
     createInitiativeItemRepo,
 } from '@/repository/initiative-item.repo.js';
 import { createDiceService } from '@/service/dice.service.js';
+import { createInitiativeEventsService } from '@/service/initiative-events.service.js';
 import {
     type InitiativeService,
     createInitiativeService,
@@ -69,6 +70,7 @@ beforeAll(async () => {
         initiativeItemRepo,
         charactersRepo,
         createDiceService(),
+        createInitiativeEventsService(),
     );
 });
 

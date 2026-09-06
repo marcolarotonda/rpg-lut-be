@@ -25,6 +25,7 @@ import { createCharactersService } from './service/characters.service.js';
 import { createClassAbilitiesService } from './service/class-abilities.service.js';
 import { createClassesService } from './service/classes.service.js';
 import { createDiceService } from './service/dice.service.js';
+import { createInitiativeEventsService } from './service/initiative-events.service.js';
 import { createInitiativeService } from './service/initiative.service.js';
 import { createItemsService } from './service/items.service.js';
 import { createRacesService } from './service/races.service.js';
@@ -149,11 +150,13 @@ function createServices(db: Db): Services {
     const classAbilitiesService =
         createClassAbilitiesService(classAbilitiesRepo);
     const initiativeItemRepo = createInitiativeItemRepo(db);
+    const initiativeEventsService = createInitiativeEventsService();
     const initiativeService = createInitiativeService(
         db,
         initiativeItemRepo,
         charactersRepo,
         diceService,
+        initiativeEventsService,
     );
 
     return {
@@ -166,5 +169,6 @@ function createServices(db: Db): Services {
         characterClassAbilitiesService,
         classAbilitiesService,
         initiativeService,
+        initiativeEventsService,
     };
 }

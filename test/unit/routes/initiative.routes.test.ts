@@ -1,7 +1,15 @@
 import { CharacteristicValueNotFoundError } from '@/errors/characteristic-values.errors.js';
 import initiativeRoutes from '@/routes/initiative.routes.js';
 import type { FastifyInstance } from 'fastify';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { initApp } from '../utils/unit.test.utils.js';
 
@@ -15,12 +23,26 @@ const mockInitiativeService = {
     update: vi.fn(),
 };
 
+const mockInitiativeEventsService = {
+    emitChange: vi.fn(),
+    onChange: vi.fn(),
+};
+
+let broadcastChange: () => void | Promise<void>;
+
 beforeAll(async () => {
     app = initApp(
-        { initiativeService: mockInitiativeService },
+        {
+            initiativeService: mockInitiativeService,
+            initiativeEventsService: mockInitiativeEventsService,
+        },
         initiativeRoutes,
     );
     await app.ready();
+
+    // captured before the first `beforeEach` clears the mocks: the route
+    // plugin registers this listener once, at startup, not per request.
+    broadcastChange = mockInitiativeEventsService.onChange.mock.calls[0]![0];
 });
 
 beforeEach(() => {
@@ -222,5 +244,116 @@ describe('post /initiative/add', () => {
         expect(
             mockInitiativeService.calculateFromRequest,
         ).not.toHaveBeenCalled();
+    });
+});
+
+describe('get /initiative/stream', () => {
+    let baseUrl: string;
+
+    beforeAll(async () => {
+        await app.listen({ port: 0 });
+        const address = app.server.address();
+        const port = typeof address === 'object' && address ? address.port : 0;
+        baseUrl = `http://127.0.0.1:${port}`;
+    });
+
+    afterAll(async () => {
+        await app.close();
+    });
+
+    it('does not query the initiative when no client is connected', async () => {
+        await broadcastChange();
+
+        expect(mockInitiativeService.retrieve).not.toHaveBeenCalled();
+    });
+
+    it('sends the current initiative snapshot on connect', async () => {
+        const initiative = [
+            { id: 1, combatant: 'Aragorn', value: 9, order: 0 },
+        ];
+        mockInitiativeService.retrieve.mockResolvedValue(initiative);
+
+        const controller = new AbortController();
+        const response = await fetch(`${baseUrl}/initiative/stream`, {
+            signal: controller.signal,
+        });
+        const reader = response.body!.getReader();
+        const { value } = await reader.read();
+        controller.abort();
+
+        expect(response.headers.get('content-type')).toBe('text/event-stream');
+        expect(Buffer.from(value!).toString('utf-8')).toContain(
+            `data: ${JSON.stringify(initiative)}`,
+        );
+        expect(mockInitiativeService.retrieve).toHaveBeenCalledOnce();
+    });
+
+    it('pushes a fresh snapshot to connected clients when a change is broadcast', async () => {
+        const initial = [{ id: 1, combatant: 'Aragorn', value: 9, order: 0 }];
+        const updated = [{ id: 1, combatant: 'Aragorn', value: 12, order: 0 }];
+        mockInitiativeService.retrieve.mockResolvedValueOnce(initial);
+
+        const controller = new AbortController();
+        const response = await fetch(`${baseUrl}/initiative/stream`, {
+            signal: controller.signal,
+        });
+        const reader = response.body!.getReader();
+        await reader.read(); // consume the initial snapshot
+
+        mockInitiativeService.retrieve.mockResolvedValueOnce(updated);
+        await broadcastChange();
+
+        const { value } = await reader.read();
+        controller.abort();
+
+        expect(Buffer.from(value!).toString('utf-8')).toContain(
+            `data: ${JSON.stringify(updated)}`,
+        );
+    });
+
+    it('logs the error instead of crashing when the broadcast query fails', async () => {
+        const errorSpy = vi.spyOn(app.log, 'error').mockImplementation(() => {
+            return app.log;
+        });
+        mockInitiativeService.retrieve.mockResolvedValueOnce([]);
+
+        const controller = new AbortController();
+        const response = await fetch(`${baseUrl}/initiative/stream`, {
+            signal: controller.signal,
+        });
+        const reader = response.body!.getReader();
+        await reader.read(); // consume the initial snapshot
+
+        const broadcastError = new Error('db unavailable');
+        mockInitiativeService.retrieve.mockRejectedValueOnce(broadcastError);
+        await broadcastChange();
+        controller.abort();
+
+        expect(errorSpy).toHaveBeenCalledWith(broadcastError);
+    });
+
+    it('sends a heartbeat comment to keep the connection alive', async () => {
+        mockInitiativeService.retrieve.mockResolvedValueOnce([]);
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+
+        try {
+            const controller = new AbortController();
+            const response = await fetch(`${baseUrl}/initiative/stream`, {
+                signal: controller.signal,
+            });
+            const reader = response.body!.getReader();
+            await reader.read(); // consume the initial snapshot
+
+            const heartbeat = reader.read();
+            await vi.advanceTimersByTimeAsync(20000);
+            const { value } = await heartbeat;
+            controller.abort();
+
+            expect(Buffer.from(value!).toString('utf-8')).toContain(
+                ': heartbeat',
+            );
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
