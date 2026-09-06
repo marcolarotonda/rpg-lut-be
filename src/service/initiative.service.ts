@@ -35,6 +35,16 @@ export function createInitiativeService(
     charactersRepo: CharactersRepo,
     diceService: DiceService,
 ) {
+    async function loadSortedByOrder(tx: Db, initiativeItemId: number) {
+        const items = (await initiativeItemRepo.findAll(tx)).sort(
+            (a, b) => a.order - b.order,
+        );
+        const currentIndex = items.findIndex(
+            (item) => item.id === initiativeItemId,
+        );
+        return { items, currentIndex };
+    }
+
     async function persistReorder(
         tx: Db,
         reordered: InitiativeItem[],
@@ -77,11 +87,9 @@ export function createInitiativeService(
                 const targetOrder = itemUpdate.order;
 
                 await db.transaction(async (tx) => {
-                    const items = (await initiativeItemRepo.findAll(tx)).sort(
-                        (a, b) => a.order - b.order,
-                    );
-                    const currentIndex = items.findIndex(
-                        (item) => item.id === initiativeItemId,
+                    const { items, currentIndex } = await loadSortedByOrder(
+                        tx,
+                        initiativeItemId,
                     );
                     if (currentIndex === -1) {
                         return;
@@ -108,18 +116,16 @@ export function createInitiativeService(
                 const newValue = itemUpdate.value;
 
                 await db.transaction(async (tx) => {
-                    const items = (await initiativeItemRepo.findAll(tx)).sort(
-                        (a, b) => a.order - b.order,
+                    const { items, currentIndex } = await loadSortedByOrder(
+                        tx,
+                        initiativeItemId,
                     );
-                    const targetIndex = items.findIndex(
-                        (item) => item.id === initiativeItemId,
-                    );
-                    if (targetIndex === -1) {
+                    if (currentIndex === -1) {
                         return;
                     }
 
-                    items[targetIndex] = {
-                        ...items[targetIndex]!,
+                    items[currentIndex] = {
+                        ...items[currentIndex]!,
                         value: newValue,
                     };
                     const resorted = [...items].sort(
