@@ -60,24 +60,22 @@ export function createInitiativeService(
                 : {}),
         };
 
-        await Promise.all(
-            reordered.map((item, order) => {
-                const isTarget = item.id === targetId;
-                const fields = isTarget ? targetFields : {};
-                const orderChanged = item.order !== order;
-                if (!orderChanged && Object.keys(fields).length === 0) {
-                    return Promise.resolve();
-                }
-                return initiativeItemRepo.update(
-                    item.id,
-                    {
-                        ...fields,
-                        ...(orderChanged ? { order } : {}),
-                    },
-                    tx,
-                );
-            }),
-        );
+        for (const [order, item] of reordered.entries()) {
+            const isTarget = item.id === targetId;
+            const fields = isTarget ? targetFields : {};
+            const orderChanged = item.order !== order;
+            if (!orderChanged && Object.keys(fields).length === 0) {
+                continue;
+            }
+            await initiativeItemRepo.update(
+                item.id,
+                {
+                    ...fields,
+                    ...(orderChanged ? { order } : {}),
+                },
+                tx,
+            );
+        }
     }
 
     return {
