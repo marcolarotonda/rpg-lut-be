@@ -1,9 +1,17 @@
+import Type from 'typebox';
+
 import { MessageSchema } from './common.schema.js';
+
+const GetUsersResponse = Type.Object({
+    id: Type.Number(),
+    userId: Type.String(),
+    roles: Type.Array(Type.String()),
+});
 
 export const getUserSchema = {
     schema: {
         response: {
-            200: MessageSchema,
+            200: GetUsersResponse,
             404: MessageSchema,
         },
     },

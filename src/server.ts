@@ -18,6 +18,8 @@ import { createClassesRepo } from './repository/classes.repo.js';
 import { createInitiativeItemRepo } from './repository/initiative-item.repo.js';
 import { createItemsRepo } from './repository/items.repo.js';
 import { createRacesRepo } from './repository/races.repo.js';
+import { createRolesRepo } from './repository/roles.repo.js';
+import { createUserRolesRepo } from './repository/user-roles.repo.js';
 import { createUsersRepo } from './repository/users.repo.js';
 import { createCharacterClassAbilitiesService } from './service/character-class-abilities.service.js';
 import { createCharacteristicValuesService } from './service/characteristic-values.service.js';
@@ -115,7 +117,14 @@ async function getAuthPublicKey(authServiceUrl: string): Promise<string> {
 
 function createServices(db: Db): Services {
     const usersRepo = createUsersRepo(db);
-    const userService = createUsersService(usersRepo);
+    const rolesRepo = createRolesRepo(db);
+    const userRolesRepo = createUserRolesRepo(db);
+    const userService = createUsersService(
+        usersRepo,
+        rolesRepo,
+        userRolesRepo,
+        db,
+    );
     const racesRepo = createRacesRepo(db);
     const racesService = createRacesService(racesRepo);
     const classesRepo = createClassesRepo(db);

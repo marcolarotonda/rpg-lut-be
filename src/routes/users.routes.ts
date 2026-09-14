@@ -8,8 +8,8 @@ const userRoutes = async (app: FastifyInstance) => {
 
     typedApp.get('/users', getUserSchema, async (req, res) => {
         const userId = req.user.userId;
-        await typedApp.usersService.getUser(userId);
-        res.send({ message: 'found' });
+        const user = await typedApp.usersService.getUser(userId);
+        res.send(user);
     });
 
     typedApp.post('/users', postUserSchema, async (req, res) => {

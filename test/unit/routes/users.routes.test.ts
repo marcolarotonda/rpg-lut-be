@@ -31,13 +31,21 @@ beforeEach(async () => {
 
 describe('get users', () => {
     it('200', async () => {
-        mockUserService.getUser.mockResolvedValue({ id: 1, userId: 'userId' });
+        mockUserService.getUser.mockResolvedValue({
+            id: 1,
+            userId: 'userId',
+            roles: ['player'],
+        });
         const response = await app.inject({
             method: 'GET',
             url: '/users',
         });
         expect(response.statusCode).toBe(200);
-        expect(response.json()).toEqual({ message: 'found' });
+        expect(response.json()).toEqual({
+            id: 1,
+            userId: 'userId',
+            roles: ['player'],
+        });
         expect(mockUserService.getUser).toHaveBeenCalledOnce();
     });
     it('404 when user not found', async () => {
