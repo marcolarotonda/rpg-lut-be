@@ -6,11 +6,11 @@ export function createUserRolesRepo(db: Db) {
         insertUserRole: async (
             userId: number,
             roleId: number,
-            tx: Db = db
+            tx: Db = db,
         ): Promise<void> => {
             await tx.insert(userRoles).values([{ userId, roleId }]);
         },
     };
 }
 
-export type UserRolesRepo = ReturnType<typeof createUserRolesRepo>
+export type UserRolesRepo = ReturnType<typeof createUserRolesRepo>;
