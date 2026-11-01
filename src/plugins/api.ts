@@ -8,9 +8,8 @@ import itemsRoute from '@/routes/items.routes.js';
 import racesRoutes from '@/routes/races.routes.js';
 import userRoutes from '@/routes/users.routes.js';
 import type { FastifyInstance } from 'fastify';
-import fp from 'fastify-plugin';
 
-export default fp(async (app: FastifyInstance) => {
+export default async function api(app: FastifyInstance) {
     app.register(userRoutes);
     app.register(racesRoutes);
     app.register(classesRoutes);
@@ -20,4 +19,4 @@ export default fp(async (app: FastifyInstance) => {
     app.register(characterClassAbilitiesRoutes);
     app.register(classAbilitiesRoutes);
     app.register(initiativeRoutes);
-});
+}
