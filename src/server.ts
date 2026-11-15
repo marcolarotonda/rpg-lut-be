@@ -32,6 +32,7 @@ import { createInitiativeService } from './service/initiative.service.js';
 import { createItemsService } from './service/items.service.js';
 import { createRacesService } from './service/races.service.js';
 import { createUsersService } from './service/user.service.js';
+import { registerGracefulShutdown } from './shutdown.js';
 
 const start = async () => {
     const config = readConfig();
@@ -44,12 +45,16 @@ const start = async () => {
             },
         },
     });
+    app.addHook('onClose', async () => {
+        await container.dbContainer.pool.end();
+    });
     try {
         await app.listen({ port: config.serverPort });
     } catch (err) {
         app.log.error(err);
         process.exit(1);
     }
+    registerGracefulShutdown(app);
 };
 
 await start();
