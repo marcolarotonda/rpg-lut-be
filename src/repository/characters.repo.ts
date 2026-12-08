@@ -43,6 +43,17 @@ export function createCharactersRepo(db: Db) {
                 .limit(1);
             return result !== undefined;
         },
+        hasActiveCharacter: async (userId: string): Promise<boolean> => {
+            const [result] = await db
+                .select({ id: characters.id })
+                .from(characters)
+                .innerJoin(users, eq(characters.userId, users.id))
+                .where(
+                    and(eq(users.userId, userId), eq(characters.active, true)),
+                )
+                .limit(1);
+            return result !== undefined;
+        },
         insert: async (
             input: CreateCharacter,
             tx: Db = db,

@@ -12,6 +12,13 @@ export class CharacterAlreadyExistsError extends AppError {
     }
 }
 
+export class ActiveCharacterExistsError extends AppError {
+    constructor(userId: string) {
+        super(`user ${userId} already has an active character`, 409);
+        this.name = 'ActiveCharacterExistsError';
+    }
+}
+
 export class CharacterInsertError extends AppError {
     constructor(input: CreateCharacter) {
         super(`failed to insert character ${JSON.stringify(input)}`, 500);

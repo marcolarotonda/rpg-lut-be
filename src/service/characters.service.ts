@@ -5,7 +5,10 @@ import type { Characteristic } from '@/db/schema/characteristics.js';
 import type { ClassWithDoubleDicesAndAbilities } from '@/db/schema/classes.js';
 import type { RaceWithAbilitiesAndModifiers } from '@/db/schema/races.js';
 import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
-import { CharacterAlreadyExistsError } from '@/errors/characters.errors.js';
+import {
+    ActiveCharacterExistsError,
+    CharacterAlreadyExistsError,
+} from '@/errors/characters.errors.js';
 import { ClassNotFoundError } from '@/errors/classes-errors.js';
 import { RaceNotFoundError } from '@/errors/races.errors.js';
 import type { CharacteristicValuesRepo } from '@/repository/characteristic-values.repo.js';
@@ -27,6 +30,8 @@ export function createCharactersService(
 ) {
     return {
         createCharacter: async (input: CreateCharacter): Promise<void> => {
+            // one active character per user: checked here, not by the database
+            await checkNoActiveCharacter(charactersRepo, input.userId);
             await checkCharacterNotExist(
                 charactersRepo,
                 input.userId,
@@ -93,6 +98,15 @@ export type CharacterUpdateBody = {
     exp?: number;
     gold?: number;
 };
+
+async function checkNoActiveCharacter(
+    charactersRepo: CharactersRepo,
+    userId: string,
+) {
+    if (await charactersRepo.hasActiveCharacter(userId)) {
+        throw new ActiveCharacterExistsError(userId);
+    }
+}
 
 async function checkCharacterNotExist(
     charactersRepo: CharactersRepo,

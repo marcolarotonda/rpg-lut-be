@@ -1,5 +1,12 @@
 import { relations, sql } from 'drizzle-orm';
-import { boolean, check, integer, pgTable, unique } from 'drizzle-orm/pg-core';
+import {
+    bigint,
+    boolean,
+    check,
+    integer,
+    pgTable,
+    unique,
+} from 'drizzle-orm/pg-core';
 
 import { type Characteristic, characteristics } from './characteristics.js';
 import { characters } from './characters.js';
@@ -7,11 +14,11 @@ import { characters } from './characters.js';
 export const characteristicValues = pgTable(
     'characteristic_values',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
-        characterId: integer('character_id')
+        id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+        characterId: bigint('character_id', { mode: 'number' })
             .notNull()
-            .references(() => characters.id),
-        characteristicId: integer('characteristic_id')
+            .references(() => characters.id, { onDelete: 'cascade' }),
+        characteristicId: bigint('characteristic_id', { mode: 'number' })
             .notNull()
             .references(() => characteristics.id),
         modifier: integer().notNull().default(0),

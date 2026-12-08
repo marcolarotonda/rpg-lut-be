@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, varchar } from 'drizzle-orm/pg-core';
+import { bigint, integer, pgTable, varchar } from 'drizzle-orm/pg-core';
 
 import type { Characteristic } from './characteristics.js';
 import type { ClassAbility } from './class-abilities.js';
@@ -13,7 +13,7 @@ import {
 } from './class-double-dices.js';
 
 export const classes = pgTable('classes', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
     name: varchar({ length: 64 }).notNull().unique(),
     healthModifier: integer('health_modifier').notNull(),
     manaModifier: integer('mana_modifier').notNull(),

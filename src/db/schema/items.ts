@@ -1,15 +1,22 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, text, unique, varchar } from 'drizzle-orm/pg-core';
+import {
+    bigint,
+    integer,
+    pgTable,
+    text,
+    unique,
+    varchar,
+} from 'drizzle-orm/pg-core';
 
 import { characters } from './characters.js';
 
 export const items = pgTable(
     'items',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
-        characterId: integer('character_id')
+        id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+        characterId: bigint('character_id', { mode: 'number' })
             .notNull()
-            .references(() => characters.id),
+            .references(() => characters.id, { onDelete: 'cascade' }),
         name: varchar({ length: 256 }).notNull(),
         description: text(),
         quantity: integer().notNull().default(1),

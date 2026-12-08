@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import {
+    bigint,
     boolean,
     integer,
     pgTable,
@@ -22,10 +23,10 @@ import { users } from './users.js';
 export const characters = pgTable(
     'characters',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
-        userId: integer('user_id')
+        id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+        userId: bigint('user_id', { mode: 'number' })
             .notNull()
-            .references(() => users.id),
+            .references(() => users.id, { onDelete: 'cascade' }),
         name: varchar({ length: 256 }).notNull(),
         armor: integer().notNull().default(2),
         maxHealth: integer('max_health').notNull().default(0),
@@ -40,17 +41,14 @@ export const characters = pgTable(
             .notNull()
             .defaultNow()
             .$onUpdateFn(() => new Date()),
-        raceId: integer('race_id')
+        raceId: bigint('race_id', { mode: 'number' })
             .notNull()
             .references(() => races.id),
-        classId: integer('class_id')
+        classId: bigint('class_id', { mode: 'number' })
             .notNull()
             .references(() => classes.id),
     },
-    (table) => [
-        unique().on(table.userId, table.name),
-        unique().on(table.userId, table.active),
-    ],
+    (table) => [unique().on(table.userId, table.name)],
 );
 
 export const charactersRelations = relations(characters, ({ one, many }) => ({

@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, varchar } from 'drizzle-orm/pg-core';
+import { bigint, integer, pgTable, varchar } from 'drizzle-orm/pg-core';
 
 import { type RaceAbility, raceAbilities } from './race-abilities.js';
 import {
@@ -8,7 +8,7 @@ import {
 } from './race-modifiers.js';
 
 export const races = pgTable('races', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
     name: varchar({ length: 64 }).notNull().unique(),
     health: integer().notNull(),
     mana: integer().notNull(),

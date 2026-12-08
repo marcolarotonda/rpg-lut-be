@@ -13,6 +13,7 @@ import {
 } from '@/db/index.js';
 import { CharacteristicsNotInitializedError } from '@/errors/characteristics.errors.js';
 import {
+    ActiveCharacterExistsError,
     ActiveCharacterNotFoundError,
     CharacterAlreadyExistsError,
 } from '@/errors/characters.errors.js';
@@ -276,6 +277,11 @@ describe('createCharacter', () => {
             raceId: race!.id,
             classId: cls!.id,
         });
+        // no longer active: the name check, not the active one, rejects the second
+        await db
+            .update(characters)
+            .set({ active: false })
+            .where(eq(characters.userId, user!.id));
         await expect(
             charactersService.createCharacter({
                 userId: user!.userId,
@@ -284,6 +290,67 @@ describe('createCharacter', () => {
                 classId: cls!.id,
             }),
         ).rejects.toThrow(CharacterAlreadyExistsError);
+    });
+    it('throw ActiveCharacterExistsError', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        await charactersService.createCharacter({
+            userId: user!.userId,
+            name: 'first',
+            raceId: race!.id,
+            classId: cls!.id,
+        });
+        await expect(
+            charactersService.createCharacter({
+                userId: user!.userId,
+                name: 'second',
+                raceId: race!.id,
+                classId: cls!.id,
+            }),
+        ).rejects.toThrow(ActiveCharacterExistsError);
+    });
+    it('allows a new character once the active one is deactivated', async () => {
+        const [user] = await db
+            .insert(users)
+            .values({ userId: randomUUID() })
+            .returning({ id: users.id, userId: users.userId });
+        const [race] = await db
+            .insert(races)
+            .values({ name: 'human', health: 8, mana: 0 })
+            .returning({ id: races.id });
+        const [cls] = await db
+            .insert(classes)
+            .values({ name: 'warrior', healthModifier: 3, manaModifier: 0 })
+            .returning({ id: classes.id });
+
+        for (const name of ['first', 'second', 'third']) {
+            await charactersService.createCharacter({
+                userId: user!.userId,
+                name,
+                raceId: race!.id,
+                classId: cls!.id,
+            });
+            await db
+                .update(characters)
+                .set({ active: false })
+                .where(eq(characters.userId, user!.id));
+        }
+        const rows = await db
+            .select({ id: characters.id })
+            .from(characters)
+            .where(eq(characters.userId, user!.id));
+        expect(rows).toHaveLength(3);
     });
     it('throw RaceNotFoundError', async () => {
         const [user] = await db

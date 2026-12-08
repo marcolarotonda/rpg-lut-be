@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, unique } from 'drizzle-orm/pg-core';
+import { bigint, pgTable, unique } from 'drizzle-orm/pg-core';
 
 import { type ClassAbility, classAbilities } from './class-abilities.js';
 import { classes } from './classes.js';
@@ -7,9 +7,13 @@ import { classes } from './classes.js';
 export const classClassAbilities = pgTable(
     'class_class_abilities',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
-        classId: integer('class_id').notNull(),
-        classAbilityId: integer('class_ability_id').notNull(),
+        id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+        classId: bigint('class_id', { mode: 'number' })
+            .notNull()
+            .references(() => classes.id),
+        classAbilityId: bigint('class_ability_id', { mode: 'number' })
+            .notNull()
+            .references(() => classAbilities.id),
     },
     (table) => [unique().on(table.classId, table.classAbilityId)],
 );

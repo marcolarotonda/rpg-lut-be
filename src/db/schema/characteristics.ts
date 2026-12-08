@@ -1,7 +1,7 @@
-import { integer, pgTable, varchar } from 'drizzle-orm/pg-core';
+import { bigint, integer, pgTable, varchar } from 'drizzle-orm/pg-core';
 
 export const characteristics = pgTable('characteristics', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity().notNull(),
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
     name: varchar({ length: 32 }).notNull().unique(),
     order: integer().notNull().unique(),
 });
