@@ -1,4 +1,5 @@
 import { type Db, createDb } from '@/db/db.js';
+import { runMigrations } from '@/db/migrate.js';
 import {
     PostgreSqlContainer,
     StartedPostgreSqlContainer,
@@ -29,8 +30,9 @@ export async function stopContainer(container: StartedPostgreSqlContainer) {
     await container.stop();
 }
 
-export async function initSchema(db: Db) {
-    await db.execute(getSql.schema);
+/** Creates the schema with the same migrations as development and production. */
+export async function migrateTestSchema(db: Db) {
+    await runMigrations(db);
 }
 
 export async function truncateSchema(db: Db) {

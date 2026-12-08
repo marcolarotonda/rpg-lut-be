@@ -47,7 +47,7 @@ import {
 import {
     closePool,
     createPgContainer,
-    initSchema,
+    migrateTestSchema,
     seed,
     stopContainer,
     truncateSchema,
@@ -66,7 +66,7 @@ beforeAll(async () => {
     db = pg.db;
     pool = pg.pool;
 
-    await initSchema(db);
+    await migrateTestSchema(db);
 
     charactersRepo = createCharactersRepo(db);
 

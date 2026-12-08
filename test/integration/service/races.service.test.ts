@@ -13,7 +13,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
     closePool,
     createPgContainer,
-    initSchema,
+    migrateTestSchema,
     stopContainer,
     truncateSchema,
 } from '../utils/container.db.js';
@@ -29,7 +29,7 @@ beforeAll(async () => {
     db = pg.db;
     pool = pg.pool;
 
-    await initSchema(db);
+    await migrateTestSchema(db);
 
     const racesRepo = createRacesRepo(db);
     racesService = createRacesService(racesRepo);
